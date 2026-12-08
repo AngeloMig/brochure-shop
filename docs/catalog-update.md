@@ -86,3 +86,9 @@ Generated responsive WebP sizes in `public/images/sized/` and `dist/` are ignore
 - Verified full hero composition, mobile menu open/close, search, category counts (3 / 4 / 1 / 2), empty-search recovery, quick-view open/close, shared product hashes, pending-image and pending-link states, and mobile featured-carousel navigation.
 - No browser console warnings/errors observed during local checks.
 - Real affiliate destinations and video playback remain pending validation until actual URLs are supplied.
+
+## Publication status
+
+The code is committed locally. Publication has not succeeded and the live website is unchanged: `git push origin main` was rejected with HTTP 403 because Git is authenticated as Grant-Rivyl, which cannot write to AngeloMig/brochure-shop. The connected GitHub account also reports `push: false`. The saved Netlify login can read the public project metadata but cannot create a deployment (HTTP 404).
+
+The existing Netlify dashboard confirms automatic deployments from `AngeloMig/brochure-shop`, branch `main`. Once Git is authenticated with an account that can push, run `git push origin main` and verify the Netlify production build. Alternatively, upload the prepared `Beauty_Ritual_Netlify_Update.zip` through the existing project's manual deployment area using an account with project deployment access. The archive contains the complete tested `dist` output including `_redirects`; no credentials or unrelated local files are included.
