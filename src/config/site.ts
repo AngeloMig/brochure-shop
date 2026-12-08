@@ -4,11 +4,11 @@
  */
 export const site = {
   /** Shown as the wordmark in the header and footer. */
-  brandName: 'bea',
+  brandName: 'BÉLORA',
   /** Browser tab + search result title. */
-  title: 'bea — favorite finds, all in one place',
+  title: 'BÉLORA — The Beauty Ritual | Makeup, skincare & fragrance finds',
   description:
-    'A curated catalog of favorite finds from TikTok. Browse the picks, watch the videos, and shop each find on TikTok.',
+    'BÉLORA The Beauty Ritual: a curated collection of makeup, skincare, personal care and fragrance essentials, with prices in PHP. Shop each find on TikTok Shop.',
 
   /** Your TikTok handle without the @, and your profile URL. Leave the URL empty to hide profile links. */
   tiktokHandle: 'minaaaaaaaa001',
@@ -35,6 +35,7 @@ export const site = {
    * PHP amounts are converted with this rate and shown as approximate.
    */
   currency: {
+    /** Prices show in PHP only; the USD/PHP switch was removed from the live site. */
     default: 'PHP' as 'USD' | 'PHP',
     usdToPhp: 58, // update to the current rate
   },
@@ -49,41 +50,47 @@ export const site = {
   },
 
   /** Image used when the site is shared on social media (1200×630 works best). */
-  shareImage: '/images/beauty-ritual-hero.webp',
+  shareImage: '/images/belora/hero/approved-product-arrangement.webp',
 
   hero: {
-    /** Supplied Beauty Ritual banner, encoded as WebP with no packaging edits. */
-    image: '/images/beauty-ritual-hero.webp',
+    /**
+     * Approved product arrangement from the BÉLORA Vol. 01 cover: SKIN1004
+     * Centella Ampoule, Teashell cream, JMCY lip color and Barefaced sunscreen
+     * on a beige stone platform with a pencil sampaguita. Text-free, on white;
+     * the headline and buttons are live HTML.
+     */
+    image: '/images/belora/hero/approved-product-arrangement.webp',
     fallbackImage: '/images/hero-placeholder.svg',
-    imageAlt: 'Beauty Ritual banner with Teashell cream, a golden Centella ampoule, JMCY lip color and Grace and Glow Vanilla Velvet mist on stone plinths with white orchids',
-    /** Fill the hero frame while keeping the product arrangement on the right. */
-    imagePosition: '100% 50%',
-    headline: 'My favorite finds, all in one place.',
+    imageAlt: 'SKIN1004 Centella Ampoule, Teashell Brightening Cream, JMCY Velvet Matte Lip Color and Barefaced Sunkissed Sunscreen on a beige stone platform beneath a pencil sampaguita sprig',
+    imagePosition: '50% 50%',
+    eyebrow: 'BÉLORA · Beauty Guide · Vol. 01',
+    headline: 'The Beauty Ritual',
     intro:
-      'The products from my TikToks, gathered in one easy catalog. Tap any find for a closer look, then shop it on TikTok.',
-    primaryLabel: 'Explore my finds',
+      'A curated collection of makeup, skincare & fragrance for your everyday essentials. Tap any find for a closer look, then shop it on TikTok.',
+    primaryLabel: 'Explore the collection',
     secondaryLabel: 'Watch my TikToks',
   },
 
   featured: {
     heading: 'Top picks right now',
-    text: 'A short list of standout finds. Every link goes straight to TikTok Shop, where you can check the latest price.',
+    text: 'A short list of standout finds. Every link goes straight to the product on TikTok Shop, where you can check the latest price.',
   },
 
   /** Editorial feature: one product next to a large lifestyle photo. */
   spotlight: {
-    productId: 'teashell-brightening-skin-essence-cream',
+    productId: 'teashell-brightening-cream',
     eyebrow: 'Find of the month',
     heading: 'An everyday beauty ritual',
-    text: 'Teashell Brightening Skin Essence Cream brings niacinamide, pro-vitamin B5 and ceramide NP into your daily routine. One of our featured TikTok finds.',
-    image: '/images/products/teashell-brightening-skin-essence-cream.webp',
-    imageAlt: 'Original Teashell Brightening Skin Essence Cream jar from the Beauty Ritual brochure',
+    text: 'Teashell Niacinamide Brightening Skin Essence Cream brings niacinamide, pro-vitamin B5 and ceramide NP into your daily routine — morning and night.',
+    /** Single closed jar, background removed (scripts/prepare-belora-assets.mjs). */
+    image: '/images/belora/spotlight/teashell-single-jar.webp',
+    imageAlt: 'Teashell Niacinamide Brightening Skin Essence Cream in a closed amber jar with a black lid',
     imagePosition: '50% 50%',
   },
 
   allFinds: {
     heading: 'All finds',
-    text: 'Every product from my videos. Search by name or filter by category, then tap a find for details and its TikTok link.',
+    text: 'The full Vol. 01 collection — makeup, skincare, personal care and fragrance. Search or filter, then tap a find for details and its TikTok Shop link.',
   },
 
   videos: {
@@ -92,22 +99,23 @@ export const site = {
   },
 
   about: {
-    eyebrow: 'About bea',
+    eyebrow: 'About BÉLORA',
     /** The big statement that appears over your photo. */
     statement: 'Small finds for everyday routines — shared on TikTok, gathered here.',
     /** Your intro, in your own voice — edit freely. */
     paragraphs: [
-      'I’m bea. I share beauty finds on TikTok — makeup, skincare, bath and body, and fragrance. This page keeps my product picks in one place, so you don’t have to scroll back to find a link.',
+      'BÉLORA is curated by bea. I share beauty finds on TikTok — makeup, skincare, personal care and fragrance. This page keeps my product picks in one place, so you don’t have to scroll back to find a link.',
     ],
     /** Your photo — it opens out to fill the screen as visitors scroll. */
-    image: 'https://images.unsplash.com/photo-1667312939978-64cf31718a6e',
-    imageAlt: 'A sculptural table lamp, stacked books and a small vase on a wooden sideboard',
-    /** Four smaller photos that sit either side of yours (left to right). */
+    /** Pencil sampaguita from the brochure, on a soft beige-white panel (as on brochure page 14). */
+    image: '/images/belora/illustrations/sampaguita-pencil-transparent.webp',
+    imageAlt: 'Pencil illustration of a sampaguita sprig in bloom',
+    /** Four product cutouts that sit either side of the centre panel (left to right). */
     tiles: [
-      '/images/products/jmcy-push-type-lipstick.webp',
-      '/images/products/teashell-brightening-skin-essence-cream.webp',
-      '/images/products/cosrx-peptide-collagen-hydrogel-eye-patch.webp',
-      '/images/products/grace-glow-midnight-siren-body-mist.webp',
+      '/images/products/jmcy-velvet-matte-lip-color.webp',
+      '/images/products/skin1004-centella-ampoule.webp',
+      '/images/products/barefaced-sunkissed-sunscreen.webp',
+      '/images/products/fresh-sanrio-milk-marshmallow.webp',
     ],
   },
 
@@ -121,7 +129,7 @@ export const site = {
       },
       {
         q: 'Is the price here the final price?',
-        a: 'Prices shown here are a guide. Prices, stock and promotions change often on TikTok Shop, so the final price is always the one on the product page there.',
+        a: 'Prices are shown in PHP as a guide. Prices, stock and promotions — including the Organic Skin Japan Buy 1 Get 1 — can change on TikTok Shop, so the final price is always the one on the product page there.',
       },
       {
         q: 'Who ships my order and handles returns?',
@@ -139,7 +147,10 @@ export const site = {
   },
 
   disclosure:
-    'Some links are affiliate links. I may earn a commission if you purchase through them.',
+    'Some links are affiliate links. I may earn a commission if you purchase through them, at no extra cost to you.',
+  /** Shown with the disclosure in the footer and under the product grid. */
+  pricingNotice:
+    'Prices are in PHP and were correct when listed. Prices, promotions and availability may change; the final price is the one on TikTok Shop.',
 
   nav: [
     { label: 'Featured', href: '#featured' },

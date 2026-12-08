@@ -41,6 +41,9 @@ const shareImage = new URL(withBase(site.shareImage), Astro.site);
     <meta name="twitter:image" content={shareImage} />
 
     <link rel="preconnect" href="https://images.unsplash.com" />
+    <!-- Header signature logo (Allura), subset to the letters of "Bélora" (+ "bea") only, a few KB. -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&text=B%C3%A9lorabe&display=block" />
 
     <script is:inline>
       // Lets CSS hide reveal-on-scroll content only when JS can reveal it again.
@@ -102,14 +105,14 @@ const shareImage = new URL(withBase(site.shareImage), Astro.site);
         if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) recover(img);
       });
 
-      // Currency: prices are stored in USD; visitors can switch to PHP. The choice is remembered.
+      // Currency: the catalog is priced in PHP only. (Any old USD choice saved by
+      // the retired currency switch is ignored and cleared.)
       const cfg = JSON.parse(document.getElementById('currency-config')!.textContent || '{}');
       const usdFmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
       const phpFmt = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP', maximumFractionDigits: 0 });
-      let currency: 'USD' | 'PHP' = cfg.default || 'USD';
+      let currency: 'USD' | 'PHP' = cfg.default || 'PHP';
       try {
-        const saved = localStorage.getItem('bea-currency');
-        if (saved === 'USD' || saved === 'PHP') currency = saved;
+        localStorage.removeItem('bea-currency');
       } catch {}
       const formatPrices = (root: ParentNode = document) => {
         root.querySelectorAll<HTMLElement>('[data-price-usd], [data-price-php]').forEach((el) => {

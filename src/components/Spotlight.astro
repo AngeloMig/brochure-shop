@@ -118,6 +118,8 @@ const product = getProduct(spotlight.productId);
   }
   .spotlight__feature :global(img) {
     object-fit: contain;
+    /* Transparent cutout: a soft contact shadow grounds the jar on the panel. */
+    filter: drop-shadow(0 24px 28px rgb(20 21 18 / 0.14));
   }
   .spotlight__panel:hover :global(img) {
     transform: scale(1.03);

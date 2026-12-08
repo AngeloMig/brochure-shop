@@ -22,6 +22,7 @@
   --color-accent: #b0213a; /* 6.7:1 on white */
   --color-accent-tint: #f8eaec;
   --color-accent-ink: #8c1a2d; /* text on the tint */
+  --color-gold: #a88347; /* signature logo only: the "lor", its hover state and swash */
   --color-on-accent: #ffffff;
   --color-on-dark: #ffffff;
   --color-focus: #292b27;

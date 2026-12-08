@@ -1,11 +1,9 @@
 ---
 /**
- * The "bea." header wordmark — Instrument Serif italic with optical kerning and
- * a fine sage dot. Hover/focus: the letters lift in turn, a pen swash draws in
- * underneath, and the dot hops onto the end of the stroke. Reduced motion
- * shows the finished state without movement.
+ * The BÉLORA header wordmark — "Bélora" as a pen signature (Allura), with the
+ * middle "lor" in gold. Hover/focus: the letters lift and turn gold in turn and
+ * a gold pen swash draws in underneath. Reduced motion shows the finished state without movement.
  */
-import '@fontsource/instrument-serif/latin-400-italic.css';
 import { site } from '../config/site';
 
 interface Props {
@@ -13,7 +11,9 @@ interface Props {
 }
 
 const { href = '#top' } = Astro.props;
-const chars = [...site.brandName];
+// Signature form: capital B, the rest lower case (BÉLORA → Bélora).
+const name = site.brandName;
+const chars = [...(name.charAt(0) + name.slice(1).toLowerCase())];
 ---
 
 <a href={href} class="wordmark" aria-label={`${site.brandName} — back to top`}>
@@ -25,7 +25,6 @@ const chars = [...site.brandName];
         </span>
       ))
     }
-    <span class="wordmark__dot"></span>
     <!--
       Calligraphic swash: a tapered filled stroke (sharp at any size), revealed by
       a mask whose centre line "draws" along the curve.
@@ -59,53 +58,48 @@ const chars = [...site.brandName];
     -webkit-tap-highlight-color: transparent;
   }
   .wordmark__word {
-    --fs: 2.375rem;
+    --fs: 2.25rem;
+    --track: 0.06em;
     position: relative;
     display: inline-flex;
     align-items: baseline;
-    /* balanced top/bottom so the mark centres optically next to the Menu pill */
-    padding: 0.06em 0.03em 0.06em 0.04em;
-    font-family: 'Instrument Serif', 'Times New Roman', serif;
+    padding: 0.12em var(--track) 0.18em;
+    font-family: 'Allura', 'Snell Roundhand', 'Apple Chancery', cursive;
     font-size: var(--fs);
-    font-style: italic;
     font-weight: 400;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     line-height: 1;
     font-kerning: normal;
     transition: font-size 520ms var(--ease-out);
   }
   @media (min-width: 960px) {
     .wordmark__word {
-      --fs: 2.875rem;
+      --fs: 2.625rem;
     }
   }
   .wordmark__char {
     display: inline-block;
     transform-origin: 50% 100%;
+    transition: color 360ms ease calc(var(--i) * 45ms);
   }
-  /* Optical kerning: tuck the e into the b's bowl, and the a toward the e */
-  .wordmark__char--0 {
-    margin-right: -0.015em;
+  /* Bé·lor·a — the middle "lor" in gold. */
+  .wordmark__char--2,
+  .wordmark__char--3,
+  .wordmark__char--4 {
+    color: var(--color-gold);
   }
-  .wordmark__char--2 {
-    margin-left: -0.01em;
-  }
-  .wordmark__dot {
-    display: inline-block;
-    width: 0.145em;
-    height: 0.145em;
-    margin-left: 0.035em;
-    border-radius: 50%;
-    background: var(--color-accent);
-    transition: background-color 300ms ease 300ms;
+  /* Hover/focus: the whole signature turns gold, letter by letter. */
+  .wordmark:hover .wordmark__char,
+  .wordmark:focus-visible .wordmark__char {
+    color: var(--color-gold);
   }
 
   /* Pen swash: tapered ink shape drawn at true proportions, so it stays crisp */
   .wordmark__swash {
     position: absolute;
-    left: 3%;
-    bottom: -0.1em;
-    width: 92%;
+    left: var(--track);
+    bottom: -0.05em;
+    width: calc(100% - 2 * var(--track));
     height: auto;
     aspect-ratio: 120 / 14;
     overflow: visible;
@@ -113,7 +107,7 @@ const chars = [...site.brandName];
     shape-rendering: geometricPrecision;
   }
   .wordmark__ink {
-    fill: var(--color-accent);
+    fill: var(--color-gold);
   }
   /* The mask's centre line draws along the curve; a wide stroke covers the taper */
   .wordmark__pen {
@@ -130,24 +124,15 @@ const chars = [...site.brandName];
     stroke-dashoffset: 0;
     transition: stroke-dashoffset 900ms cubic-bezier(0.65, 0, 0.25, 1) 120ms;
   }
-  .wordmark:hover .wordmark__dot,
-  .wordmark:focus-visible .wordmark__dot {
-    background: currentColor;
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wordmark:hover .wordmark__char,
     .wordmark:focus-visible .wordmark__char {
       animation: lift 680ms var(--ease-out) calc(var(--i) * 60ms) both;
     }
-    .wordmark:hover .wordmark__dot,
-    .wordmark:focus-visible .wordmark__dot {
-      animation: hop 760ms var(--ease-spring) 360ms both;
-    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .wordmark__pen,
-    .wordmark__dot {
+    .wordmark__pen {
       transition: none !important;
     }
   }
@@ -159,20 +144,6 @@ const chars = [...site.brandName];
     }
     40% {
       transform: translateY(-0.08em) rotate(-2deg);
-    }
-  }
-  @keyframes hop {
-    0% {
-      transform: none;
-    }
-    40% {
-      transform: translateY(-0.4em) scale(1.12);
-    }
-    72% {
-      transform: translateY(0.02em) scale(1.08, 0.9);
-    }
-    100% {
-      transform: none;
     }
   }
 </style>

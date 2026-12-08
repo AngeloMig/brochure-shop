@@ -64,9 +64,9 @@ const side = [
           <div class="about__actions">
             {
               isUsableUrl(site.tiktokProfileUrl) ? (
-                <Pill href={site.tiktokProfileUrl} kind="external" variant="light" label={`Follow @${site.tiktokHandle}`} />
+                <Pill href={site.tiktokProfileUrl} kind="external" label={`Follow @${site.tiktokHandle}`} />
               ) : (
-                <Pill label="" kind="external" variant="light" unavailableLabel="TikTok profile link coming soon" />
+                <Pill label="" kind="external" unavailableLabel="TikTok profile link coming soon" />
               )
             }
           </div>
@@ -80,6 +80,7 @@ const side = [
   .about {
     --p: 0; /* photo expansion 0 → 1 */
     --t: 0; /* story reveal 0 → 1 */
+    --about-bg: #f4f1ec; /* soft beige-white, as on the brochure's closing page */
     margin-top: var(--section-space);
     overflow: clip;
   }
@@ -90,15 +91,24 @@ const side = [
     overflow: hidden;
     background: var(--color-panel);
   }
-  .tile img,
+  /* Side tiles: transparent product cutouts, shown whole on the pale panel. */
+  .tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 12%;
+  }
+  /* Centre: pencil sampaguita on beige-white, kept whole so it is never cropped or blurred. */
   .about__photo {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 8% 10%;
   }
   .about__center {
     position: relative;
-    color: var(--color-on-dark);
+    isolation: isolate;
+    color: var(--color-ink);
   }
   .about__story {
     display: grid;
@@ -107,7 +117,8 @@ const side = [
     text-align: center;
   }
   .about__eyebrow {
-    color: rgb(255 255 255 / 0.75);
+    color: var(--color-muted);
+    letter-spacing: 0.22em;
   }
   .about__statement {
     max-width: 18ch;
@@ -116,20 +127,13 @@ const side = [
   }
   .about__text {
     max-width: 46ch;
-    color: rgb(255 255 255 / 0.8);
+    color: var(--color-muted);
     line-height: 1.6;
   }
   .about__actions {
     margin-top: 8px;
   }
-  .about__actions :global(.pill--light) {
-    --pill-fill: var(--color-accent);
-    --pill-fg-hover: var(--color-on-accent);
-  }
-  .about__actions :global(.pill--unavailable) {
-    --pill-fg: rgb(255 255 255 / 0.8);
-    --pill-border: rgb(255 255 255 / 0.4);
-  }
+
 
   /* ── Phones + reduced motion: photo with the story card overlapping it ── */
   .about__stage {
@@ -147,7 +151,6 @@ const side = [
     aspect-ratio: 4 / 5;
     max-height: 640px;
     border-radius: var(--radius-block);
-    background: var(--color-panel);
   }
   .about__story {
     position: relative;
@@ -155,9 +158,10 @@ const side = [
     margin: -96px 12px 0;
     padding: 36px 22px 32px;
     border-radius: var(--radius-block);
-    background: rgb(41 43 39 / 0.84);
-    backdrop-filter: blur(24px) saturate(1.2);
-    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 12px 40px rgb(20 21 18 / 0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
 
   /* ── Desktop with motion: pinned scroll story ─────────────────── */
@@ -211,7 +215,7 @@ const side = [
       aspect-ratio: auto;
       margin: 0;
       overflow: hidden;
-      background: var(--color-panel);
+      background: var(--about-bg);
       clip-path: inset(
         calc(var(--y0, 0px) * (1 - var(--p))) calc(var(--x0, 0px) * (1 - var(--p)))
           round var(--radius-block)
@@ -231,7 +235,8 @@ const side = [
       content: '';
       position: absolute;
       inset: 0;
-      background: rgb(28 29 26 / calc(var(--t) * 0.55));
+      /* A light veil softens the drawing as the story fades in, keeping text crisp. */
+      background: rgb(244 241 236 / calc(var(--t) * 0.86));
     }
     .about__story {
       position: absolute;

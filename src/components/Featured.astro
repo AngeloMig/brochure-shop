@@ -5,7 +5,6 @@ import SectionHead from './SectionHead.astro';
 import Carousel from './Carousel.astro';
 import ProductCard from './ProductCard.astro';
 import Pill from './Pill.astro';
-import CurrencySwitch from './CurrencySwitch.astro';
 ---
 
 {
@@ -14,7 +13,6 @@ import CurrencySwitch from './CurrencySwitch.astro';
       <div class="container">
         <SectionHead id="featured-title" heading={site.featured.heading} text={site.featured.text}>
           <Pill href="#all-finds" label="See all finds" variant="secondary" />
-          <CurrencySwitch />
         </SectionHead>
         <Carousel label="Top picks">
           {featuredProducts.map((product) => (

@@ -101,6 +101,7 @@ const links = [...site.nav, ...site.footerNav];
     <div class="footer__bottom">
       <p>© {year} {site.brandName}. All purchases are completed on TikTok Shop.</p>
       <p>{site.brandName} is an independent creator site, not affiliated with or endorsed by TikTok.</p>
+      <p class="footer__disclosure">{site.disclosure} {site.pricingNotice}</p>
     </div>
   </div>
 </footer>
@@ -282,10 +283,10 @@ const links = [...site.nav, ...site.footerNav];
     display: inline-flex;
     align-items: baseline;
     padding: 0.04em 0.02em 0.12em;
-    font-family: 'Instrument Serif', 'Times New Roman', serif;
-    font-size: clamp(5.5rem, 2rem + 18vw, 17rem);
-    font-style: italic;
-    letter-spacing: -0.035em;
+    font-family: var(--font-body);
+    font-size: clamp(4rem, 1.5rem + 12vw, 12rem);
+    font-weight: 300;
+    letter-spacing: 0.14em;
     line-height: 0.95;
     white-space: nowrap;
   }
@@ -297,9 +298,10 @@ const links = [...site.nav, ...site.footerNav];
     display: inline-block;
     width: 0.145em;
     height: 0.145em;
-    margin-left: 0.035em;
+    margin-left: 0.2em;
     border-radius: 50%;
     background: var(--color-accent);
+    align-self: center;
   }
   .is-outline .marquee__dot {
     background: transparent;

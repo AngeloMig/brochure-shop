@@ -216,6 +216,7 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     grid-column: 3;
     grid-row: 1;
   }
+  /* Compact bar on scroll: the wordmark eases slightly smaller, never larger. */
   .site-header[data-scrolled] :global(.wordmark__word) {
     --fs: 1.875rem;
   }

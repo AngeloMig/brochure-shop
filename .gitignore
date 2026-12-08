@@ -36,3 +36,9 @@ Thumbs.db
 
 # Claude Code: keep shared launch config, ignore personal settings
 .claude/settings.local.json
+
+# BÉLORA source asset pack: large originals stay local. catalog.json and the
+# README are tracked; web-ready copies live in public/images.
+belora-assets/*
+!belora-assets/catalog.json
+!belora-assets/README.md

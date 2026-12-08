@@ -1,178 +1,258 @@
 import type { Product } from '../lib/types';
+import catalog from '../../belora-assets/catalog.json';
 
-export const categories = ['Makeup', 'Skincare', 'Bath & Body', 'Fragrance'];
+/** Category chips, in display order. Must match `category` in catalog.json. */
+export const categories = ['Makeup', 'Skincare', 'Personal Care', 'Fragrance'];
 
 /**
- * The only live catalog. Names/categories and featured priority are supplied
- * by bea. Descriptive copy is paraphrased from Beauty Ritual; photographs are
- * extracted from the supplied brochure without recreating any packaging.
+ * BÉLORA — The Beauty Ritual, Vol. 01.
  *
- * null = pending confirmation. Never copy the brochure's approximate prices
- * or sample QR links. Add confirmed PHP prices to pricePhp and paste the exact
- * affiliate URL (including tracking parameters) into affiliateUrl later.
- * Empty image = an intentional pending panel, never a substitute variant.
- * See docs/catalog-update.md for sources, image gaps and pending specifications.
+ * Two sources, merged by product id:
+ * 1. belora-assets/catalog.json — name, category, PHP price, TikTok affiliate
+ *    URL, image, offer and affiliate-variant check. To change a price or link,
+ *    edit that file only. Paste affiliate URLs exactly as TikTok gives them.
+ * 2. `details` below — shopper-facing copy paraphrased from the approved
+ *    brochure (descriptions, benefits, directions, sizes), plus site-only
+ *    settings such as featured order. null = not stated in the brochure, and
+ *    the quick view simply omits that row.
+ *    - ingredients: only ingredients the brochure copy or product name states.
+ *    - goodFor: only concerns printed on the product label. Never inferred.
+ *    - pairsWith: a curated suggestion (another find's id + a short reason).
+ *
+ * Product photos are public/images/products/<id>.webp, prepared from the
+ * supplied cutouts by scripts/prepare-belora-assets.mjs.
  */
-export const products: Product[] = [
-  {
-    id: 'jmcy-push-type-lipstick',
-    name: 'JMCY Push-Type Lipstick',
+type Details = Omit<Product, 'id' | 'name' | 'category' | 'pricePhp' | 'image' | 'affiliateUrl' | 'offer' | 'affiliateVariantVerified'>;
+
+const details: Record<string, Details> = {
+  'jmcy-solid-lip-gloss': {
     brand: 'JMCY',
-    category: 'Makeup',
-    description: 'A smooth lipstick with buildable color and a lightweight feel.',
-    benefits: ['Smooth application', 'Buildable color', 'Long-lasting color'],
+    description: 'A smooth push-type lip gloss with a buildable tint and a glossy finish.',
+    benefits: [
+      { icon: 'lips', label: 'Smooth application' },
+      { icon: 'layers', label: 'Buildable color' },
+      { icon: 'sparkle', label: 'Glossy finish' },
+    ],
     howToUse: null,
     whenToUse: null,
     size: null,
     variant: null,
-    image: '/images/products/jmcy-push-type-lipstick.webp',
-    imageAlt: 'Original brochure photograph of JMCY Push-Type Lipstick in silver packaging, closed and open',
-    affiliateUrl: '',
+    ingredients: null,
+    goodFor: null,
+    pairsWith: { id: 'jmcy-brow-mascara-03', note: 'Same brand · finish the look' },
+    imageAlt: 'JMCY Push-Type Solid Lip Gloss in a pink tube with a sculpted applicator tip',
     featured: true,
     featuredOrder: 1,
-    relatedVideoIds: ['jmcy-push-type-video'],
   },
-  {
-    id: 'jmcy-velvet-matte-lip-color',
-    name: 'JMCY Velvet Matte Lip Color',
+  'jmcy-velvet-matte-lip-color': {
     brand: 'JMCY',
-    category: 'Makeup',
-    description: 'A velvet matte lip color with rich pigment and a lightweight, comfortable finish.',
-    benefits: ['Velvet matte finish', 'Lightweight feel', 'Rich color payoff'],
+    description: 'A soft, velvety matte lip color with rich pigment and a comfortable, non-drying finish.',
+    benefits: [
+      { icon: 'lips', label: 'Velvet matte finish' },
+      { icon: 'feather', label: 'Lightweight & comfortable' },
+      { icon: 'sparkle', label: 'Rich color payoff' },
+    ],
     howToUse: null,
     whenToUse: null,
     size: null,
     variant: null,
-    image: '/images/products/jmcy-velvet-matte-lip-color.webp',
-    imageAlt: 'Original brochure photograph of JMCY Velvet Matte Lip Color with its silver cap and applicator',
-    affiliateUrl: '',
+    ingredients: null,
+    goodFor: null,
+    pairsWith: { id: 'dazzle-me-hydro-fix', note: 'Set your look so it lasts' },
+    imageAlt: 'JMCY Velvet Matte Lip Color in a silver tube with its doe-foot applicator and a terracotta swatch',
   },
-  {
-    id: 'dazzle-me-get-a-grip-setting-spray',
-    name: 'DAZZLE ME Get a Grip! Makeup Setting Spray',
+  'dazzle-me-hydro-fix': {
     brand: 'DAZZLE ME',
-    category: 'Makeup',
-    description: 'A lightweight makeup setting spray for keeping your look in place and controlling shine.',
-    benefits: ['Helps makeup stay in place', 'Controls oil and shine', 'Lightweight, non-sticky feel'],
-    howToUse: 'Shake well. Hold 20–30 cm from your face, spray evenly and let dry naturally.',
-    whenToUse: 'After makeup; refresh your look as needed.',
-    size: '60 ml', // Visible on the supplied bottle label, brochure page 5.
-    variant: 'Get a Grip!',
-    image: '/images/products/dazzle-me-get-a-grip-setting-spray.webp',
-    imageAlt: 'Original DAZZLE ME Get a Grip! 60 ml setting spray with purple bottle and pink spray cap',
-    affiliateUrl: '',
-  },
-  {
-    id: 'teashell-brightening-skin-essence-cream',
-    name: 'Teashell 4-in-1 Niacinamide Brightening Skin Essence Cream',
-    brand: 'Teashell',
-    category: 'Skincare',
-    description: 'An everyday skin essence cream with niacinamide, pro-vitamin B5 and ceramide NP.',
-    benefits: ['Helps brighten the appearance of skin', 'Hydrates', 'Supports the skin barrier'],
-    howToUse: 'Apply after serum. Follow with sunscreen in the morning.',
-    whenToUse: 'AM / PM',
+    description: 'A hydrating setting spray that helps keep makeup in place with a fresh finish.',
+    benefits: [
+      { icon: 'clock', label: 'Long-lasting makeup' },
+      { icon: 'sparkle', label: 'Hydrating formula' },
+      { icon: 'shield', label: 'Water, sweat & transfer resistant' },
+    ],
+    howToUse: [
+      { icon: 'spray', text: 'Shake well before use.' },
+      { icon: 'face', text: 'Hold 20–30 cm from your face and spray evenly.' },
+      { icon: 'sparkle', text: 'Let dry naturally.' },
+    ],
+    whenToUse: [
+      { when: 'AM', text: 'Set your makeup for the day.' },
+      { when: 'PM', text: 'Refresh and keep your look in place.' },
+    ],
     size: null,
-    variant: '4-in-1 Niacinamide Brightening Skin Essence Cream',
-    image: '/images/products/teashell-brightening-skin-essence-cream.webp',
-    imageAlt: 'Original Teashell Niacinamide Brightening Skin Essence Cream amber jar with black lid and label',
-    affiliateUrl: '',
+    variant: 'Get a Grip! Hydro Fix',
+    ingredients: null,
+    goodFor: null,
+    pairsWith: { id: 'jmcy-velvet-matte-lip-color', note: 'A long-wear lip to go with it' },
+    imageAlt: 'DAZZLE ME Get a Grip! Hydro Fix setting spray in a clear teal bottle with a lilac cap',
+  },
+  'jmcy-brow-mascara-03': {
+    brand: 'JMCY',
+    description: 'A tinted brow mascara for a naturally defined, polished look in a few simple strokes.',
+    benefits: [
+      { icon: 'brow', label: 'Natural-looking definition' },
+      { icon: 'brush', label: 'Precision applicator' },
+      { icon: 'sparkle', label: 'Everyday brow styling' },
+    ],
+    howToUse: [
+      { icon: 'check', text: 'Start with clean, dry brows.' },
+      { icon: 'brush', text: 'Brush in the direction of hair growth.' },
+      { icon: 'layers', text: 'Build color gradually to your preference.' },
+    ],
+    whenToUse: null,
+    size: null,
+    variant: 'Shade 03',
+    ingredients: null,
+    goodFor: null,
+    pairsWith: { id: 'jmcy-solid-lip-gloss', note: 'Same brand · finish the look' },
+    imageAlt: 'JMCY Velvet Long Wear Brow Mascara shade 03 in a taupe tube beside its spoolie brush',
+  },
+  'teashell-brightening-cream': {
+    brand: 'Teashell',
+    description: 'An everyday essence cream with niacinamide, pro-vitamin B5 and ceramide NP.',
+    benefits: [
+      { icon: 'sparkle', label: 'Brightens' },
+      { icon: 'drop', label: 'Hydrates' },
+      { icon: 'shield', label: 'Barrier support' },
+    ],
+    howToUse: null,
+    whenToUse: [{ when: 'AM / PM', text: 'After serum, apply to skin. Follow with sunscreen in the AM.' }],
+    size: '50 ml', // "1 BOTTLE / 50ML" on the supplied listing photo.
+    variant: 'Niacinamide Brightening Skin Essence Cream',
+    gallery: ['/images/products/teashell-brightening-cream-2.webp'],
+    ingredients: ['Niacinamide', 'Pro-Vitamin B5', 'Ceramide NP'],
+    goodFor: ['Dullness', 'Dark spots', 'Uneven tone'], // From the jar label: fades dullness and dark spots, leaves skin even-toned.
+    pairsWith: { id: 'barefaced-sunkissed-sunscreen', note: 'Your AM sunscreen step' },
+    imageAlt: 'Teashell Niacinamide Brightening Skin Essence Cream in an amber jar with a black lid and a white cream swatch',
     featured: true,
     featuredOrder: 2,
-    relatedVideoIds: ['teashell-cream-video'],
   },
-  {
-    id: 'cosrx-peptide-collagen-hydrogel-eye-patch',
-    name: 'COSRX The Peptide Collagen Hydrogel Eye Patch',
+  'cosrx-hydrogel-eye-patch': {
     brand: 'COSRX',
-    category: 'Skincare',
-    description: 'Hydrogel patches for refreshing and hydrating the under-eye area.',
-    benefits: ['Helps reduce the appearance of puffiness', 'Hydrates', 'Helps brighten the under-eye area'],
-    howToUse: 'After cleansing, apply for 10–20 minutes. Remove and gently pat in the remaining essence.',
-    whenToUse: 'AM / PM',
+    description: 'Refreshing under-eye care with peptides, collagen, caffeine and niacinamide.',
+    benefits: [
+      { icon: 'eye', label: 'De-puffs' },
+      { icon: 'drop', label: 'Hydrates' },
+      { icon: 'sparkle', label: 'Brightens' },
+    ],
+    howToUse: null,
+    whenToUse: [{ when: 'AM / PM', text: 'After cleansing, apply for 10–20 minutes. Remove and pat in the essence.' }],
     size: null,
     variant: 'The Peptide Collagen Hydrogel Eye Patch',
-    image: '/images/products/cosrx-peptide-collagen-hydrogel-eye-patch.webp',
-    imageAlt: 'Original COSRX hydrogel eye patch jar with pink patches, white spatula and black lid',
-    affiliateUrl: '',
+    ingredients: ['Peptides', 'Collagen', 'Caffeine', 'Niacinamide'],
+    goodFor: null,
+    pairsWith: { id: 'teashell-brightening-cream', note: 'Your next skincare step' },
+    imageAlt: 'COSRX Peptide Collagen Hydrogel Eye Patch jar, open, with pink hydrogel patches and a spatula',
   },
-  {
-    id: 'barefaced-sunkissed-illuminating-sunscreen',
-    name: 'Barefaced Sunkissed Illuminating Sunscreen',
+  'barefaced-sunkissed-sunscreen': {
     brand: 'Barefaced',
-    category: 'Skincare',
-    description: 'An illuminating sunscreen with a luminous finish for your daily makeup base.',
-    benefits: ['Sun protection', 'Hydration', 'Glowy finish'],
-    howToUse: 'Apply after moisturizer and before makeup. Reapply as directed on the product packaging.',
-    whenToUse: 'AM',
-    size: '30 g', // Visible on the supplied tube label, brochure page 7.
+    description: 'Daily sun protection with a luminous finish for your makeup base.',
+    benefits: [
+      { icon: 'sun', label: 'UV protection' },
+      { icon: 'drop', label: 'Hydrates' },
+      { icon: 'sparkle', label: 'Glowy finish' },
+    ],
+    howToUse: null,
+    whenToUse: [{ when: 'AM', text: 'After moisturizer, before makeup. Reapply as directed.' }],
+    size: null,
     variant: 'Sunkissed Illuminating Sunscreen',
-    image: '/images/products/barefaced-sunkissed-illuminating-sunscreen.webp',
-    imageAlt: 'Original Barefaced Sunkissed Illuminating Sunscreen 30 g tube with orange cap',
-    affiliateUrl: '',
+    gallery: ['/images/products/barefaced-sunkissed-sunscreen-2.webp'],
+    ingredients: null,
+    goodFor: null,
+    pairsWith: { id: 'dazzle-me-hydro-fix', note: 'Set your makeup on top' },
+    imageAlt: 'Barefaced Sunkissed Illuminating Sunscreen tube in a mint-to-peach gradient with a cream swatch',
   },
-  {
-    id: 'skin1004-tone-brightening-capsule-ampoule',
-    name: 'SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule',
+  'skin1004-centella-ampoule': {
     brand: 'SKIN1004',
-    category: 'Skincare',
-    description: 'A lightweight ampoule for the appearance of a brighter, more even skin tone.',
-    benefits: ['Helps brighten the appearance of skin', 'Hydrates', 'Soothes'],
-    howToUse: 'Apply after toner and before moisturizer. Follow with sunscreen in the morning.',
-    whenToUse: 'AM / PM',
+    description: 'A lightweight ampoule to help soothe and hydrate skin and support the moisture barrier.',
+    benefits: [
+      { icon: 'shield', label: 'Barrier support' },
+      { icon: 'drop', label: 'Hydrates' },
+      { icon: 'leaf', label: 'Soothes' },
+    ],
+    howToUse: null,
+    whenToUse: [{ when: 'AM / PM', text: 'After toner, before moisturizer. Follow with SPF in the AM.' }],
     size: null,
-    variant: 'Tone Brightening Capsule Ampoule',
-    // Page 7 and the hero show the golden original Centella Ampoule instead.
-    image: '',
-    imageAlt: 'Product image pending: SKIN1004 Tone Brightening Capsule Ampoule',
-    affiliateUrl: '',
+    variant: 'Madagascar Centella Ampoule (original)',
+    gallery: ['/images/products/skin1004-centella-ampoule-2.webp'],
+    ingredients: ['Centella Asiatica'],
+    goodFor: null,
+    pairsWith: { id: 'barefaced-sunkissed-sunscreen', note: 'Your AM SPF step' },
+    imageAlt: 'SKIN1004 Madagascar Centella Ampoule in an amber dropper bottle with a clear serum texture',
   },
-  {
-    id: 'organic-skin-japan-collagen-peptide-duo',
-    name: 'Organic Skin Japan Collagen Peptide Duo — Buy 1 Take 1',
+  'organic-skin-collagen-peptide-duo': {
     brand: 'Organic Skin Japan',
-    category: 'Bath & Body',
-    description: 'The Collagen Peptide Duo in the requested Buy 1 Take 1 offer. Pack contents are pending confirmation.',
-    // The brochure only documents a single topical serum, not this duo.
-    benefits: null,
-    howToUse: null,
+    description: 'A topical beauty oil with tsubaki, elastin and vitamin E — a two-bottle set for your personal care routine.',
+    benefits: [
+      { icon: 'drop', label: 'Topical beauty oil' },
+      { icon: 'leaf', label: 'Botanical extracts' },
+      { icon: 'bottle', label: 'Two 60 ml bottles' },
+    ],
+    howToUse: [
+      { icon: 'check', text: 'Check the product label before use.' },
+      { icon: 'drop', text: 'Apply externally as directed.' },
+      { icon: 'alert', text: 'Discontinue use if irritation occurs.' },
+    ],
     whenToUse: null,
-    size: null,
-    variant: 'Collagen Peptide Duo — Buy 1 Take 1',
-    image: '',
-    imageAlt: 'Product image pending: Organic Skin Japan Collagen Peptide Duo',
-    affiliateUrl: '',
+    size: '2 × 60 ml',
+    variant: 'Intimate Topical Collagen Peptide Beauty Oil',
+    priceNote: 'For both 60 ml bottles',
+    ingredients: ['Tsubaki', 'Elastin', 'Vitamin E', 'Collagen Peptide'],
+    goodFor: null,
+    pairsWith: null,
+    imageAlt: 'Two Organic Skin Japan Intimate Topical Collagen Peptide Beauty Oil 60 ml bottles',
+    gallery: ['/images/belora/promotions/organic-skin-buy-1-get-1.webp'],
   },
-  {
-    id: 'fresh-sanrio-milk-marshmallow-fragrance-mist',
-    name: 'Fresh Sanrio Milk & Marshmallow Fragrance Mist',
+  'fresh-sanrio-milk-marshmallow': {
     brand: 'Fresh',
-    category: 'Fragrance',
-    description: 'The Milk & Marshmallow fragrance mist from Fresh Sanrio. Further product details are pending.',
-    benefits: null,
-    howToUse: null,
+    description: 'A sweet, playful fragrance mist with soft milk and marshmallow notes for an everyday refresh.',
+    benefits: [
+      { icon: 'drop', label: 'Milk-inspired creamy scent' },
+      { icon: 'cloud', label: 'Sweet marshmallow' },
+      { icon: 'spray', label: 'Everyday fragrance mist' },
+    ],
+    howToUse: [
+      { icon: 'spray', text: 'Spritz lightly as directed.' },
+      { icon: 'check', text: 'Avoid the eyes and irritated skin.' },
+      { icon: 'clock', text: 'Reapply as desired; mists are often lighter.' },
+    ],
     whenToUse: null,
-    size: null,
-    variant: 'Sanrio Milk & Marshmallow',
-    image: '',
-    imageAlt: 'Product image pending: Fresh Sanrio Milk & Marshmallow Fragrance Mist',
-    affiliateUrl: '',
+    size: '88 ml',
+    variant: 'Sanrio Cinnamoroll Milk & Marshmallow',
+    gallery: ['/images/products/fresh-sanrio-milk-marshmallow-2.webp'],
+    priceNote: 'One 88 ml bottle',
+    ingredients: null,
+    goodFor: null,
+    pairsWith: null,
+    imageAlt: 'Fresh Sanrio Cinnamoroll Milk & Marshmallow Fragrance Mist 88 ml bottle with cloud and Cinnamoroll artwork',
     featured: true,
     featuredOrder: 3,
-    relatedVideoIds: ['fresh-sanrio-mist-video'],
   },
-  {
-    id: 'grace-glow-midnight-siren-body-mist',
-    name: 'Grace and Glow Midnight Siren Body Mist',
-    brand: 'Grace and Glow',
-    category: 'Fragrance',
-    description: 'A floral body mist with a deeper evening mood for an easy fragrance refresh.',
-    benefits: ['Floral fragrance', 'Fresh feel', 'Evening scent'],
-    howToUse: 'Spray lightly on pulse points or layer for a fragrance refresh.',
-    whenToUse: 'AM / PM',
-    size: '100 ml', // Visible on the supplied Midnight Siren bottle, brochure page 10.
-    variant: 'Midnight Siren',
-    image: '/images/products/grace-glow-midnight-siren-body-mist.webp',
-    imageAlt: 'Original Grace and Glow Midnight Siren 100 ml purple body mist bottle with white spray cap',
-    affiliateUrl: '',
-  },
-];
+};
+
+export const products: Product[] = catalog.products.map((entry) => {
+  const extra = details[entry.id];
+  if (!extra) throw new Error(`Add brochure details for "${entry.id}" in src/data/products.ts`);
+  if (!categories.includes(entry.category)) throw new Error(`Unknown category "${entry.category}" for ${entry.id}`);
+  return {
+    ...extra,
+    id: entry.id,
+    name: entry.name,
+    category: entry.category,
+    pricePhp: entry.price_php,
+    image: `/images/products/${entry.id}.webp`,
+    affiliateUrl: entry.affiliate_url,
+    offer: entry.offer,
+    // The offer's short form ("Buy 1 Get 1") doubles as the card badge.
+    badge: extra.badge ?? (entry.offer ? entry.offer.replace(/\s*\(.*\)$/, '') : undefined),
+    affiliateVariantVerified: entry.affiliate_variant_verified,
+  };
+});
+
+// Surface links that still need checking every time the site is built (once per build).
+const g = globalThis as { __beloraVariantWarned?: boolean };
+for (const p of g.__beloraVariantWarned ? [] : products) {
+  g.__beloraVariantWarned = true;
+  if (p.affiliateVariantVerified === false) {
+    console.warn(`[catalog] VERIFY BEFORE PUBLISHING: ${p.name} — confirm ${p.affiliateUrl} opens this exact variant.`);
+  }
+}

@@ -6,24 +6,24 @@ import type { Video } from '../lib/types';
  */
 export const videos: Video[] = [
   {
-    id: 'jmcy-push-type-video',
-    caption: 'JMCY Push-Type Lipstick — video pending',
+    id: 'jmcy-solid-lip-gloss-video',
+    caption: 'JMCY Push-Type Solid Lip Gloss — video pending',
     thumbnail: '',
     tiktokUrl: '',
-    relatedProductIds: ['jmcy-push-type-lipstick'],
+    relatedProductIds: ['jmcy-solid-lip-gloss'],
   },
   {
     id: 'teashell-cream-video',
     caption: 'Teashell Brightening Skin Essence Cream — video pending',
     thumbnail: '',
     tiktokUrl: '',
-    relatedProductIds: ['teashell-brightening-skin-essence-cream'],
+    relatedProductIds: ['teashell-brightening-cream'],
   },
   {
     id: 'fresh-sanrio-mist-video',
     caption: 'Fresh Sanrio Milk & Marshmallow Fragrance Mist — video pending',
     thumbnail: '',
     tiktokUrl: '',
-    relatedProductIds: ['fresh-sanrio-milk-marshmallow-fragrance-mist'],
+    relatedProductIds: ['fresh-sanrio-milk-marshmallow'],
   },
 ];

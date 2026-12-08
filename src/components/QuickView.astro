@@ -4,17 +4,36 @@
  * pages). Any element with data-quickview="<product id>" opens it. The URL
  * gets #find-<id> while it's open, so a single find can be shared directly.
  */
-import { products, videosForProduct } from '../lib/catalog';
+import { getProduct, products, videosForProduct } from '../lib/catalog';
+import { ingredientNotes } from '../data/ingredients';
 import { imageAttrs } from '../lib/images';
 import { isUsableUrl } from '../lib/links';
 import { withBase } from '../lib/paths';
-import CurrencySwitch from './CurrencySwitch.astro';
+
+// "Teashell Niacinamide…" → "Niacinamide…": the brand already sits on the line above.
+const withoutBrand = (name: string, brand: string) =>
+  name.toLowerCase().startsWith(`${brand.toLowerCase()} `) ? name.slice(brand.length + 1) : name;
 
 const data = Object.fromEntries(
-  products.map((p) => [
+  products.map((p) => {
+    const pair = p.pairsWith ? getProduct(p.pairsWith.id) : undefined;
+    if (p.pairsWith && !pair) throw new Error(`pairsWith: unknown product "${p.pairsWith.id}" on ${p.id}`);
+    return [
     p.id,
     {
       name: p.name,
+      title: withoutBrand(p.name, p.brand),
+      ingredients: p.ingredients?.map((name) => ({ name, note: ingredientNotes[name] ?? '' })) ?? null,
+      goodFor: p.goodFor ?? null,
+      pair: pair
+        ? {
+            id: pair.id,
+            name: pair.name,
+            note: p.pairsWith!.note,
+            pricePhp: typeof pair.pricePhp === 'number' ? pair.pricePhp : null,
+            thumb: imageAttrs(pair.image, { ratio: 1, widths: [160] })?.src ?? '',
+          }
+        : null,
       category: p.category,
       description: p.description,
       brand: p.brand,
@@ -26,6 +45,9 @@ const data = Object.fromEntries(
       price: typeof p.price === 'number' ? p.price : null,
       pricePhp: typeof p.pricePhp === 'number' ? p.pricePhp : null,
       badge: p.badge ?? '',
+      offer: p.offer ?? '',
+      priceNote: p.priceNote ?? '',
+      verifyVariant: p.affiliateVariantVerified === false,
       alt: p.imageAlt ?? p.name,
       fallback: p.imageFallback ? withBase(p.imageFallback) : '',
       url: isUsableUrl(p.affiliateUrl) ? p.affiliateUrl : '',
@@ -41,7 +63,8 @@ const data = Object.fromEntries(
         url: isUsableUrl(v.tiktokUrl) ? v.tiktokUrl : '',
       })),
     },
-  ]),
+    ];
+  }),
 );
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
@@ -85,14 +108,40 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
     <div class="qv__card" data-qv-card>
       <span class="qv__grab" aria-hidden="true"></span>
-      <p class="qv__chip" data-qv-cat></p>
-      <h2 id="qv-title" class="display qv__title" data-qv-name></h2>
+      <p class="qv__brand"><span data-qv-brand></span> · <span data-qv-cat></span></p>
+      <h2 id="qv-title" class="qv__title"><span class="visually-hidden" data-qv-title-brand></span><span data-qv-name></span></h2>
+      <p class="qv__spec" data-qv-spec hidden></p>
       <div class="qv__price-row">
         <p class="qv__price" data-qv-price></p>
-        <CurrencySwitch class="qv__currency" />
       </div>
       <p class="qv__desc" data-qv-desc></p>
-      <dl class="qv__details" data-qv-details></dl>
+      <p class="qv__offer" data-qv-offer hidden></p>
+      <div class="qv__ingredients" data-qv-ing hidden>
+        <p class="qv__mini">Key ingredients</p>
+        <ul class="qv__tags" role="list" data-qv-ing-list></ul>
+        <p class="qv__ing-note" id="qv-ing-note" aria-live="polite" data-qv-ing-note></p>
+      </div>
+      <p class="qv__goodfor" data-qv-good hidden><span>Good for</span> <span data-qv-good-text></span></p>
+      <ul class="qv__benefits" role="list" aria-label="Key benefits" data-qv-benefits hidden></ul>
+      <section class="qv__block" data-qv-how hidden>
+        <h3 class="qv__label">How to use</h3>
+        <ol class="qv__steps" role="list" data-qv-steps></ol>
+      </section>
+      <section class="qv__block" data-qv-when hidden>
+        <h3 class="qv__label">When to use</h3>
+        <ul class="qv__when" role="list" data-qv-when-list></ul>
+      </section>
+      <section class="qv__block" data-qv-pair hidden>
+        <h3 class="qv__label">Pairs well with</h3>
+        <button class="qv-pair" type="button" data-qv-pair-btn>
+          <img alt="" width="56" height="56" data-qv-pair-img />
+          <span class="qv-pair__text">
+            <span class="qv-pair__name" data-qv-pair-name></span>
+            <span class="qv-pair__note" data-qv-pair-note></span>
+          </span>
+          <svg class="qv-pair__go" viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M0 0v10l8-5z" fill="currentColor"></path></svg>
+        </button>
+      </section>
 
       <div class="qv__videos" data-qv-videos hidden>
         <p class="qv__label">From my TikTok</p>
@@ -105,34 +154,294 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     <a class="pill pill--primary pill--block" href="#" target="_blank" rel="noopener sponsored" data-qv-link>
       <span class="pill__fill" aria-hidden="true"></span>
       <svg class="pill__arrow pill__arrow--lead" viewBox="0 0 8 10" width="8" height="10" aria-hidden="true"><path d="M0 0v10l8-5z" fill="currentColor"></path></svg>
-      <span class="pill__label">View on TikTok<span class="visually-hidden"> (opens in a new tab)</span></span>
+      <span class="pill__label" data-qv-cta>View on TikTok</span>
       <svg class="pill__arrow pill__arrow--trail" viewBox="0 0 8 10" width="8" height="10" aria-hidden="true"><path d="M0 0v10l8-5z" fill="currentColor"></path></svg>
     </a>
     <span class="pill pill--block pill--unavailable" data-qv-soon>Link coming soon</span>
-    <p class="qv__note">Affiliate link</p>
+    <p class="qv__note" data-qv-verify hidden>Please confirm the variant on TikTok Shop before ordering.</p>
+    <p class="qv__note">Affiliate link · Opens in a new tab · Prices may change</p>
   </div>
 </dialog>
 
 <style is:global>
-  .qv__details {
-    display: grid;
-    gap: 14px;
+  /* ── Details: brochure-style hierarchy with neutral accents ── */
+  .qv__brand {
+    margin-top: 6px;
+    padding-right: 48px; /* clears the close button */
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+  .qv__spec {
+    margin-top: 10px;
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .qv__offer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin-top: 18px;
+    padding: 12px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-panel);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .qv__offer::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-ink);
+  }
+  .qv__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-ink);
+  }
+  /* Benefits: three open columns split by hairlines, line icons. */
+  .qv__benefits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 24px;
+    padding-block: 18px;
+    border-block: 1px solid var(--color-border);
+  }
+  .qv__benefit {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 10px;
+    padding-inline: 8px;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .qv__benefit + .qv__benefit {
+    border-left: 1px solid var(--color-border);
+  }
+  .qv__benefit .qv__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-panel);
+  }
+  .qv__benefit .qv__icon svg {
+    width: 19px;
+    height: 19px;
+  }
+  /* Sections: small label with a hairline running out to the edge. */
+  .qv__block {
+    margin-top: 28px;
+  }
+  .qv__block .qv__label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+  }
+  .qv__block .qv__label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-border);
+  }
+  /* How to use: numbered timeline */
+  .qv__steps {
+    display: grid;
+    gap: 0;
+  }
+  .qv__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 14px;
+    padding-bottom: 18px;
+  }
+  .qv__step:last-child {
+    padding-bottom: 0;
+  }
+  .qv__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 32px;
+    bottom: 4px;
+    left: 13.5px;
+    width: 1px;
+    background: var(--color-border);
+  }
+  .qv__step-n {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .qv__step-text {
+    padding-top: 4px;
     font-size: var(--text-sm);
     line-height: 1.5;
   }
-  .qv__details > div {
-    border-top: 1px solid var(--color-border);
-    padding-top: 12px;
+  /* When to use: soft rows with a time tag */
+  .qv__when {
+    display: grid;
+    gap: 8px;
   }
-  .qv__details dt {
-    font-weight: 600;
-    margin-bottom: 4px;
+  .qv__time {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px 10px 10px;
+    border-radius: 14px;
+    background: var(--color-panel);
+    font-size: var(--text-sm);
+    line-height: 1.45;
   }
-  .qv__details dd {
-    margin: 0;
+  .qv__time-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 64px;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg);
     color: var(--color-muted);
-    overflow-wrap: anywhere;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .qv__time-tag .qv__icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* Key ingredients + "Good for" */
+  .qv__ingredients {
+    margin-top: 20px;
+  }
+  .qv__mini {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .qv__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .qv__tag {
+    min-height: 28px;
+    padding: 5px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    cursor: help;
+    transition:
+      border-color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+  .qv__tag[data-on] {
+    border-color: var(--color-ink);
+    background: var(--color-panel);
+  }
+  /* One quiet line: hint by default, the ingredient's role on hover/tap */
+  .qv__ing-note {
+    min-height: 2.9em; /* room for two lines, so nothing below jumps */
+    margin-top: 8px;
+    color: var(--color-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    transition: color var(--dur-fast) ease;
+  }
+  .qv__ing-note[data-hint] {
+    font-size: 0.75rem;
+  }
+  .qv__goodfor {
+    margin-top: 14px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .qv__goodfor > span:first-child {
+    margin-right: 4px;
+    color: var(--color-muted);
+  }
+  /* Pairs well with: opens that find in the same popup */
+  .qv-pair {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 16px 8px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    text-align: left;
+    transition: border-color var(--dur-fast) ease;
+  }
+  .qv-pair img {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: var(--color-panel);
+    object-fit: contain;
+  }
+  .qv-pair__text {
+    display: grid;
+    gap: 2px;
+  }
+  .qv-pair__name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .qv-pair__note {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  .qv-pair__go {
+    transition: transform var(--dur) var(--ease-out);
+  }
+  @media (hover: hover) {
+    .qv-pair:hover {
+      border-color: var(--color-ink);
+    }
+    .qv-pair:hover .qv-pair__go {
+      transform: translateX(2px);
+    }
+  }
+  [data-qv-benefits][hidden],
+  .qv__ingredients[hidden],
+  .qv__goodfor[hidden],
+  .qv__block[hidden],
+  .qv__offer[hidden],
+  .qv__spec[hidden] {
+    display: none;
   }
   /*
    * Immersive quick view (option 3). Phones: full screen — the photo fills the
@@ -441,26 +750,21 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     border-radius: 2px;
     background: var(--color-border);
   }
-  .qv__chip {
-    display: inline-flex;
-    padding: 5px 12px;
-    border-radius: var(--radius-pill);
-    background: var(--color-accent-tint);
-    color: var(--color-accent-ink);
-    font-size: var(--text-xs);
-    font-weight: 500;
-  }
   .qv__title {
-    margin-top: 14px;
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
-    line-height: 1.04;
+    margin-top: 8px;
+    font-family: var(--font-body);
+    font-size: clamp(1.375rem, 1.2rem + 0.4vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-wrap: balance;
   }
   .qv__price-row {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 14px;
   }
   .qv__currency[hidden] {
     display: none;
@@ -469,6 +773,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     font-size: 1.5rem;
     font-weight: 500;
     line-height: 1.2;
+  }
+  .qv__size {
+    margin-left: 6px;
+    color: var(--color-muted);
+    font-size: 1rem;
+    font-weight: 400;
   }
   .qv__price small {
     display: block;
@@ -542,8 +852,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     z-index: 3;
     display: grid;
     gap: 10px;
-    padding: 28px 20px calc(14px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, var(--color-bg) 72%, rgb(255 255 255 / 0));
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg);
   }
   .qv__foot .pill {
     min-height: 52px;
@@ -649,9 +960,11 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       width: 420px;
       min-height: 0;
       margin: 0;
-      padding: 32px 28px 150px;
+      padding: 32px 28px 168px;
       overflow-y: auto;
       overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border) transparent;
       border-radius: 24px;
       box-shadow: 0 16px 50px -12px rgb(41 43 39 / 0.25);
     }
@@ -694,7 +1007,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       right: 16px;
       bottom: 16px;
       width: 420px;
-      padding: 32px 28px 24px;
+      padding: 16px 28px 22px;
       border-radius: 0 0 24px 24px;
     }
   }
@@ -714,17 +1027,24 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   type Img = { src: string; srcset?: string } | null;
   type Entry = {
     name: string;
+    title: string;
+    ingredients: { name: string; note: string }[] | null;
+    goodFor: string[] | null;
+    pair: { id: string; name: string; note: string; pricePhp: number | null; thumb: string } | null;
     category: string;
     description: string;
     brand: string;
-    benefits: string[] | null;
-    howToUse: string | null;
-    whenToUse: string | null;
+    benefits: { icon: string; label: string }[] | null;
+    howToUse: { icon: string; text: string }[] | null;
+    whenToUse: { when: string; text: string }[] | null;
     size: string | null;
     variant: string | null;
     price: number | null;
     pricePhp: number | null;
     badge: string;
+    offer: string;
+    priceNote: string;
+    verifyVariant: boolean;
     alt: string;
     fallback: string;
     url: string;
@@ -864,8 +1184,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
   function renderVideos(entry: Entry) {
     videoList.replaceChildren();
-    videoWrap.hidden = entry.videos.length === 0;
-    for (const v of entry.videos) {
+    // Only real, linked videos: pending slots would show an empty "coming soon" row.
+    const live = entry.videos.filter((v) => v.url);
+    videoWrap.hidden = live.length === 0;
+    for (const v of live) {
       const li = document.createElement('li');
       const row = document.createElement(v.url ? 'a' : 'div');
       row.className = 'qv-video';
@@ -898,58 +1220,207 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     }
   }
 
+  /* Brochure-style thin line icons (static markup; labels are set with textContent). */
+  const ICONS: Record<string, string> = {
+    drop: '<path d="M12 3.5c3 3.6 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0c0-3.1 2.5-6.4 5.5-10z"/>',
+    sparkle: '<path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z"/>',
+    shield: '<path d="M12 3l7 3v5.5c0 4.4-3 8-7 9.5-4-1.5-7-5.1-7-9.5V6z"/>',
+    leaf: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>',
+    lips: '<path d="M3 12c2.5-3 5-4.5 6.5-4.5 1 0 1.8.6 2.5 1.2.7-.6 1.5-1.2 2.5-1.2 1.5 0 4 1.5 6.5 4.5-2.5 3-5.5 4.5-9 4.5s-6.5-1.5-9-4.5z"/><path d="M3 12h18"/>',
+    layers: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    eye: '<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z"/>',
+    bottle: '<path d="M10 3h4v3h-4z"/><path d="M9 6h6l1 3v11H8V9z"/>',
+    spray: '<path d="M9 9h6v12H9z"/><path d="M10 9V6h4v3"/><path d="M14 6h2"/><path d="M18.5 4.5h.01M20.5 6.5h.01M18.5 8h.01"/>',
+    face: '<circle cx="10" cy="12" r="7"/><path d="M8 11h.01M12 11h.01M8.5 14.8c.9.8 2.1.8 3 0"/><path d="M19.5 9h.01M21 11.5h.01M19.5 14h.01"/>',
+    brush: '<path d="M5 19l8-8"/><path d="M12 7l5 5M13.5 5.5l5 5M11 9.5l3.5 3.5M15 4l5 5"/>',
+    brow: '<path d="M3 14c3-4 8-5.5 13-4 2 .6 3.5 1.6 5 3"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
+    alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16h.01"/>',
+    feather: '<path d="M19 5c-7 0-12 5-12 12v2"/><path d="M19 5c0 7-4 11-10 11"/><path d="M7 19l-2 2"/>',
+  };
+  const icon = (name: string) => {
+    const span = document.createElement('span');
+    span.className = 'qv__icon';
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] ?? ICONS.sparkle}</svg>`;
+    return span;
+  };
+  const el = (tag: string, cls: string, text?: string) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+
+  /** Spec line, offer, benefits, how-to steps and AM/PM timing — the brochure product page. */
+  function renderDetails(entry: Entry) {
+    const spec = $('[data-qv-spec]');
+    // Skip a variant the product name already says, e.g. "Get a Grip! Hydro Fix".
+    const name = entry.name.toLowerCase();
+    spec.textContent = [entry.variant]
+      .filter((part): part is string => Boolean(part) && !name.includes(part!.toLowerCase()))
+      .join(' · ');
+    spec.hidden = !spec.textContent;
+
+    const offer = $('[data-qv-offer]');
+    offer.textContent = entry.offer;
+    offer.hidden = !entry.offer;
+
+    const benefits = $('[data-qv-benefits]');
+    benefits.replaceChildren(
+      ...(entry.benefits ?? []).map((b) => {
+        const li = el('li', 'qv__benefit');
+        li.append(icon(b.icon), el('span', '', b.label));
+        return li;
+      }),
+    );
+    benefits.hidden = !entry.benefits?.length;
+
+    const steps = $('[data-qv-steps]');
+    steps.replaceChildren(
+      ...(entry.howToUse ?? []).map((s, i) => {
+        const li = el('li', 'qv__step');
+        const n = el('span', 'qv__step-n', String(i + 1));
+        n.setAttribute('aria-hidden', 'true');
+        li.append(n, el('span', 'qv__step-text', s.text));
+        return li;
+      }),
+    );
+    $('[data-qv-how]').hidden = !entry.howToUse?.length;
+
+    const when = $('[data-qv-when-list]');
+    when.replaceChildren(
+      ...(entry.whenToUse ?? []).map((w) => {
+        const li = el('li', 'qv__time');
+        const tag = el('span', 'qv__time-tag');
+        if (w.when.includes('AM')) tag.append(icon('sun'));
+        if (w.when.includes('PM')) tag.append(icon('moon'));
+        tag.append(el('span', '', w.when));
+        li.append(tag, el('span', 'qv__time-text', w.text));
+        return li;
+      }),
+    );
+    $('[data-qv-when]').hidden = !entry.whenToUse?.length;
+
+    $('[data-qv-ing-list]').replaceChildren(
+      ...(entry.ingredients ?? []).map((i) => {
+        const li = el('li', '');
+        const tag = el('button', 'qv__tag', i.name);
+        (tag as HTMLButtonElement).type = 'button';
+        tag.dataset.note = i.note;
+        if (i.note) tag.setAttribute('aria-describedby', 'qv-ing-note');
+        li.append(tag);
+        return li;
+      }),
+    );
+    $('[data-qv-ing]').hidden = !entry.ingredients?.length;
+    showIngredient(null);
+
+    $('[data-qv-good-text]').textContent = (entry.goodFor ?? []).join(' · ');
+    $('[data-qv-good]').hidden = !entry.goodFor?.length;
+
+    const pairWrap = $('[data-qv-pair]');
+    pairWrap.hidden = !entry.pair;
+    if (entry.pair) {
+      const pairBtn = $('[data-qv-pair-btn]');
+      pairBtn.dataset.quickview = entry.pair.id;
+      pairBtn.setAttribute('aria-label', `Open ${entry.pair.name}: ${entry.pair.note}`);
+      const pairImg = $<HTMLImageElement>('[data-qv-pair-img]');
+      pairImg.src = entry.pair.thumb;
+      $('[data-qv-pair-name]').textContent = entry.pair.name;
+      const note = $('[data-qv-pair-note]');
+      note.replaceChildren(entry.pair.note);
+      if (typeof entry.pair.pricePhp === 'number') {
+        const amount = el('span', '');
+        amount.dataset.pricePhp = String(entry.pair.pricePhp);
+        note.append(' · ', amount);
+        (window as any).beaFormatPrices?.(note);
+      }
+    }
+  }
+
+  // Ingredient notes: hover, focus or tap a tag → one muted line explains it.
+  const ingList = $('[data-qv-ing-list]');
+  const ingNote = $('[data-qv-ing-note]');
+  const ingHint = matchMedia('(hover: hover)').matches
+    ? 'Hover an ingredient to see what it does'
+    : 'Tap an ingredient to see what it does';
+  let pinnedTag: HTMLElement | null = null;
+  function showIngredient(tag: HTMLElement | null) {
+    ingList.querySelectorAll('.qv__tag').forEach((t) => t.toggleAttribute('data-on', t === tag));
+    const note = tag?.dataset.note;
+    ingNote.toggleAttribute('data-hint', !note);
+    ingNote.textContent = note ? `${tag!.textContent} · ${note}` : ingHint;
+  }
+  const tagFrom = (e: Event) => (e.target as Element).closest<HTMLElement>('.qv__tag');
+  ingList.addEventListener('pointerover', (e) => {
+    const t = tagFrom(e);
+    if (t && (e as PointerEvent).pointerType === 'mouse') showIngredient(t);
+  });
+  ingList.addEventListener('pointerleave', () => showIngredient(pinnedTag));
+  ingList.addEventListener('focusin', (e) => showIngredient(tagFrom(e)));
+  ingList.addEventListener('focusout', () => showIngredient(pinnedTag));
+  ingList.addEventListener('click', (e) => {
+    const t = tagFrom(e);
+    if (!t) return;
+    pinnedTag = pinnedTag === t ? null : t; // tap again to clear
+    showIngredient(pinnedTag);
+  });
+
   function open(id: string, from?: HTMLElement | null) {
     const entry = data[id];
     if (!entry) return;
     current = entry;
-    trigger = from ?? null;
+    // Opening another find from inside the popup (Pairs well with) keeps the original card to return focus to.
+    if (!(from && dialog.contains(from))) trigger = from ?? null;
 
-    $('[data-qv-name]').textContent = entry.name;
+    $('[data-qv-name]').textContent = entry.title;
+    $('[data-qv-title-brand]').textContent = entry.title === entry.name ? '' : `${entry.brand} `;
     $('[data-qv-cat]').textContent = entry.category;
+    $('[data-qv-brand]').textContent = entry.brand;
     $('[data-qv-desc]').textContent = entry.description;
-    const details = $('[data-qv-details]');
-    details.replaceChildren();
-    const rows = [
-      ['Brand', entry.brand],
-      ['Key benefits', entry.benefits?.join(' · ')],
-      ['How to use', entry.howToUse],
-      ['When to use', entry.whenToUse],
-      ['Size', entry.size],
-      ['Variant / shade', entry.variant],
-    ];
-    for (const [label, value] of rows) {
-      const row = document.createElement('div');
-      const term = document.createElement('dt');
-      const definition = document.createElement('dd');
-      term.textContent = label ?? '';
-      definition.textContent = value || 'Pending confirmation';
-      row.append(term, definition);
-      details.append(row);
-    }
+    pinnedTag = null;
+    renderDetails(entry);
     const price = $('[data-qv-price]');
     price.replaceChildren();
     if (typeof entry.price === 'number' || typeof entry.pricePhp === 'number') {
       const amount = Object.assign(document.createElement('span'), {});
       if (typeof entry.price === 'number') amount.dataset.priceUsd = String(entry.price);
       if (typeof entry.pricePhp === 'number') amount.dataset.pricePhp = String(entry.pricePhp);
-      price.append(amount, Object.assign(document.createElement('small'), { textContent: 'Final price on TikTok' }));
+      const note = [entry.priceNote, 'Final price on TikTok'].filter(Boolean).join(' · ');
+      price.append(amount);
+      if (entry.size) price.append(el('span', 'qv__size', `· ${entry.size}`));
+      price.append(Object.assign(document.createElement('small'), { textContent: note }));
       (window as any).beaFormatPrices?.(price);
     } else {
       price.textContent = 'Price pending (PHP)';
     }
-    $('.qv__currency').hidden = typeof entry.price !== 'number' && typeof entry.pricePhp !== 'number';
     currentId = id;
     resetShare();
     const badge = $('[data-qv-badge]');
     badge.textContent = entry.badge;
     badge.hidden = !entry.badge;
 
+    $('[data-qv-verify]').hidden = !entry.verifyVariant;
     link.hidden = !entry.url;
     soon.hidden = Boolean(entry.url);
     link.dataset.product = id;
     if (entry.url) link.href = entry.url;
     else link.setAttribute('href', '#');
     link.setAttribute('aria-label', `View ${entry.name} on TikTok (opens in a new tab)`);
+    const cta = $('[data-qv-cta]');
+    cta.replaceChildren('View on TikTok');
+    if (typeof entry.pricePhp === 'number') {
+      const amount = el('span', '');
+      amount.dataset.pricePhp = String(entry.pricePhp);
+      cta.append(' · ', amount);
+      if (entry.badge) cta.append(` · ${entry.badge}`);
+      (window as any).beaFormatPrices?.(cta);
+    }
 
     renderVideos(entry);
     renderThumbs(entry);

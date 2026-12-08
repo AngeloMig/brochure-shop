@@ -1,3 +1,24 @@
+/** Line icons drawn in the quick view, matching the brochure's icon style. */
+export type IconName =
+  | 'drop' | 'sparkle' | 'shield' | 'leaf' | 'lips' | 'layers' | 'clock' | 'eye' | 'sun'
+  | 'cloud' | 'bottle' | 'spray' | 'face' | 'brush' | 'brow' | 'check' | 'alert' | 'feather';
+
+/** A brochure-style benefit: icon + short label. */
+export interface Benefit {
+  icon: IconName;
+  label: string;
+}
+/** One how-to-use step. */
+export interface Step {
+  icon: IconName;
+  text: string;
+}
+/** When to use, e.g. { when: 'AM / PM', text: 'After serum, apply to skin.' } */
+export interface Timing {
+  when: 'AM' | 'PM' | 'AM / PM';
+  text: string;
+}
+
 export interface Product {
   /** Unique, URL-safe id. Used for quick-view share links (#find-<id>). */
   id: string;
@@ -7,10 +28,10 @@ export interface Product {
   category: string;
   /** One short sentence: why you recommend it. */
   description: string;
-  /** null means the supplied assets do not confirm this field yet. */
-  benefits: string[] | null;
-  howToUse: string | null;
-  whenToUse: string | null;
+  /** null = not stated in the brochure; the quick view omits that block. */
+  benefits: Benefit[] | null;
+  howToUse: Step[] | null;
+  whenToUse: Timing[] | null;
   size: string | null;
   variant: string | null;
   /** Exact price in Philippine pesos, e.g. 899 — shown as-is (preferred). */
@@ -26,6 +47,21 @@ export interface Product {
   gallery?: string[];
   /** Your TikTok Shop affiliate link, pasted exactly as TikTok gives it. Empty = "Link coming soon". */
   affiliateUrl: string;
+  /** Promotion that applies to this product only, e.g. "Buy 1 Get 1 (2 x 60 ml)". */
+  offer?: string | null;
+  /** Short line under the price saying what the price buys, e.g. "One 88 ml bottle". */
+  priceNote?: string | null;
+  /** Key ingredients as named in the brochure copy or on the label. null = row hidden. */
+  ingredients?: string[] | null;
+  /** Skin concerns stated on the product label only, never inferred. null = row hidden. */
+  goodFor?: string[] | null;
+  /** Another find to suggest in the quick view, with a short reason. null = row hidden. */
+  pairsWith?: { id: string; note: string } | null;
+  /**
+   * false = the affiliate link may open a different variant than the one shown.
+   * The build warns and the quick view asks shoppers to confirm the variant.
+   */
+  affiliateVariantVerified?: boolean | null;
   featured?: boolean;
   /** Lower numbers appear first in Top Picks. */
   featuredOrder?: number;

@@ -13,16 +13,19 @@ const { hero } = site;
       <Media
         src={hero.image}
         alt={hero.imageAlt}
-        ratio={16 / 9}
+        ratio={1242 / 1187}
         position={hero.imagePosition}
-        sizes="100vw"
+        sizes="(min-width: 1024px) 56vw, 100vw"
         eager
         class="hero__media"
         fallbackSrc={hero.fallbackImage}
         fallbackLabel="Hero image pending"
       />
       <div class="hero__copy">
-        <h1 id="hero-title" class="display h1">{hero.headline}</h1>
+        <div class="hero__title">
+          {hero.eyebrow && <p class="hero__eyebrow">{hero.eyebrow}</p>}
+          <h1 id="hero-title" class="display h1">{hero.headline}</h1>
+        </div>
         <div class="hero__aside">
           <p class="lede">{hero.intro}</p>
           <div class="hero__actions">
@@ -63,20 +66,25 @@ const { hero } = site;
     border-radius: var(--radius-hero);
     background: var(--color-bg);
   }
+  /*
+   * The approved cover arrangement sits on white, so it is always shown whole
+   * (object-fit: contain) — never cropped or stretched. Phones and tablets
+   * stack it under the copy; desktop places it beside the copy.
+   */
   .hero__frame :global(.hero__media) {
     grid-area: 2 / 1;
-    aspect-ratio: auto !important;
-    height: clamp(240px, 80vw, 420px);
+    width: min(100%, 560px);
+    justify-self: center;
     background: var(--color-bg);
   }
   .hero__frame :global(.hero__media img) {
     position: absolute;
     inset: 0;
-    object-fit: cover;
-    /* On small screens trim the empty left area, keeping the products in view. */
-    object-position: right bottom !important;
+    object-fit: contain;
     width: 100%;
     height: 100%;
+    /* The platform shadow touches the asset's left edge: fade it into the white page. */
+    mask-image: linear-gradient(to right, transparent, #000 5%);
   }
 
   .hero__copy {
@@ -87,6 +95,16 @@ const { hero } = site;
     align-content: center;
     gap: 20px;
     padding: calc(var(--header-h) + 24px) 24px 16px;
+  }
+  .hero__title {
+    display: grid;
+    gap: 14px;
+  }
+  .hero__eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
   }
   .hero__copy h1 {
     max-width: 14ch;
@@ -127,12 +145,14 @@ const { hero } = site;
     .hero__frame :global(.hero__media) {
       grid-area: 1 / 1;
       position: absolute;
-      inset: 0;
-      height: 100%;
-      width: 100%;
+      top: calc(var(--header-h) + 8px);
+      bottom: 24px;
+      right: clamp(16px, 3vw, 56px);
+      width: 54%;
+      aspect-ratio: auto !important;
     }
     .hero__frame :global(.hero__media img) {
-      object-position: right center !important;
+      object-position: 50% 100% !important;
     }
     .hero__copy {
       width: 44%;
