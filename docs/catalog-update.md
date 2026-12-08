@@ -8,7 +8,7 @@ The existing bea design is retained: wordmark, fonts, navigation, hero heading/d
 
 The supplied banner was encoded as WebP at its original 1672 × 941 dimensions (about 97 KB versus the roughly 946 KB PNG). It is contained inside the existing hero frame, including during its original entrance animation, so the complete composition stays visible without stretching. White space on narrower screens is intentional to preserve both the image and existing layout.
 
-Seven product images were extracted from the brochure's raster pages, with white square padding and background-only masks for JMCY and DAZZLE ME. No packaging, labels, logos or product colors were generated or repainted. Original source files in Downloads were not changed. These are brochure-resolution photographs; standalone originals would be welcome for future higher-resolution replacements.
+Seven product images were extracted from the brochure's raster pages, with transparent square padding and background-only masks. White packaging, labels, reflective highlights and the COSRX spatula are preserved. Source photos use lossless WebP with alpha, and responsive versions retain that transparency. No packaging, labels, logos or product colors were generated or repainted. Original source files in Downloads were not changed. These are brochure-resolution photographs; standalone originals would be welcome for future higher-resolution replacements.
 
 The supplied banner itself depicts the original golden Centella Ampoule and Grace and Glow Vanilla Velvet, rather than the catalog's Tone Brightening Capsule Ampoule and Midnight Siren. It is preserved exactly as requested and is not used as evidence for those catalog variants. Midnight Siren uses its own matching brochure photo; the correct SKIN1004 photo remains pending.
 
@@ -52,15 +52,15 @@ The old design-ideas, menu-options and quickview-options experiment routes depen
 | `src/lib/types.ts` | Typed brand, benefits, directions, usage timing, size and variant |
 | `src/config/site.ts` | Hero/share image, beauty spotlight, matching About tiles/copy, pending-video copy and removal of demo notice |
 | `src/components/Hero.astro` | Preserve copy/layout/animation and contain the supplied image at every breakpoint |
-| `src/components/ProductCard.astro` | Contain original product photos, label pending images and omit nonexistent video thumbnails |
-| `src/components/QuickView.astro` | Render product details and pending values, contain photographs, avoid empty-gallery modulo and remove sample-price wording |
+| `src/components/ProductCard.astro` | Contain original product photos, retain original colors with normal blending, label pending images and omit nonexistent video thumbnails |
+| `src/components/QuickView.astro` | Render product details and pending values, contain photographs, preserve the neutral decorative blur with alpha photos, avoid empty-gallery modulo and remove sample-price wording |
 | `src/components/Price.astro` | Show “Price pending (PHP)” for unconfirmed prices |
 | `src/components/Spotlight.astro` | Preserve layout while containing the matching Teashell photographs |
 | `src/lib/images.ts` | Use accurate responsive image width descriptors and include native-resolution candidates |
 | `src/lib/paths.ts` | Update hosting documentation |
 | `scripts/optimize-images.mjs` | Avoid creating upscaled files with incorrect width descriptors |
-| `scripts/import-beauty-assets.py` | Reproducible non-generative extraction, background removal, padding and WebP encoding |
-| `scripts/check-catalog.mjs` | Audit built catalog fields, categories, image paths, pending states and deployment URLs |
+| `scripts/import-beauty-assets.py` | Reproducible non-generative extraction, background-only alpha masks, transparent padding and lossless WebP encoding |
+| `scripts/check-catalog.mjs` | Audit built catalog fields, categories, alpha transparency, image paths, pending states and deployment URLs |
 | `astro.config.mjs` | Netlify canonical origin, root base and archived experiment redirects |
 | `netlify.toml` | Static Netlify build settings |
 | `public/_redirects` | Old base-path and retired experiment redirects |
@@ -92,3 +92,5 @@ Generated responsive WebP sizes in `public/images/sized/` and `dist/` are ignore
 The code is committed locally. Publication has not succeeded and the live website is unchanged: `git push origin main` was rejected with HTTP 403 because Git is authenticated as Grant-Rivyl, which cannot write to AngeloMig/brochure-shop. The connected GitHub account also reports `push: false`. The saved Netlify login can read the public project metadata but cannot create a deployment (HTTP 404).
 
 The existing Netlify dashboard confirms automatic deployments from `AngeloMig/brochure-shop`, branch `main`. Once Git is authenticated with an account that can push, run `git push origin main` and verify the Netlify production build. Alternatively, upload the prepared `Beauty_Ritual_Netlify_Update.zip` through the existing project's manual deployment area using an account with project deployment access. The archive contains the complete tested `dist` output including `_redirects`; no credentials or unrelated local files are included.
+
+The subsequent transparency follow-up is documented in `docs/design-alignment-review.md`. Its latest ready-to-upload archive is `Beauty_Ritual_Netlify_Transparent_Update.zip`; use this newer archive to include the transparent product photos and design-fidelity corrections.

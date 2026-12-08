@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 
 const html = readFileSync('dist/index.html', 'utf8');
 const data = JSON.parse(html.match(/<script type="application\/json" id="qv-data">([\s\S]*?)<\/script>/)[1]);
@@ -25,6 +26,17 @@ for (const [id, p] of items) {
     const link = new URL(p.url);
     assert.ok(link.protocol === 'https:' && /(^|\.)tiktok\.com$/.test(link.hostname), `${id}: use the original TikTok affiliate URL`);
     assert.ok(!['/', '/shop', '/shop/'].includes(link.pathname), `${id}: a generic TikTok homepage is not a product link`);
+  }
+  for (const photo of p.images) {
+    const candidates = new Set([photo.src, ...(photo.srcset?.split(',').map(s => s.trim().split(' ')[0]) ?? [])]);
+    for (const url of candidates) {
+      if (!url.startsWith('/')) continue;
+      const file = path.join('dist', url);
+      const metadata = await sharp(file).metadata();
+      const stats = await sharp(file).stats();
+      assert.ok(metadata.hasAlpha && stats.channels[3]?.min === 0 && stats.channels[3]?.max === 255,
+        `${id}: product photos must retain real transparent backgrounds and opaque packaging (${url})`);
+    }
   }
 }
 assert.match(html, /rel="canonical" href="https:\/\/bea-tiktok-broucher\.netlify\.app\/"/);

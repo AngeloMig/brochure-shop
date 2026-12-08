@@ -31,7 +31,7 @@ The site uses the domain root (`base: '/'`). Canonical and social-sharing URLs d
 | Videos (caption, thumbnail, TikTok URL, related products) | `src/data/videos.ts` |
 | Colours, type, radii, spacing | `src/styles/tokens.css` |
 | Hero photo | `public/images/beauty-ritual-hero.webp` (supplied composition, unchanged) |
-| Product photos | `public/images/products/` (square white canvases, original packaging) |
+| Product photos | `public/images/products/` (square transparent WebP canvases, original packaging) |
 
 ### Links
 
@@ -46,6 +46,6 @@ The live catalog contains the 10 requested beauty products. All PHP prices and a
 
 Edit all product fields in `src/data/products.ts`; use `null` for pending details and an empty string for pending photos or links. The existing card and quick-view unavailable states handle these values. The brochure's estimated prices and sample QR codes are not retail prices or affiliate links.
 
-Seven product photos were extracted directly from brochure pages. `scripts/import-beauty-assets.py BROCHURE.pdf HERO.png` reproduces the import using Pillow and pypdf. It removes decorative backgrounds where needed, retains source packaging pixels, pads without stretching, and encodes WebP. The original PDF and PNG remain untouched.
+Seven product photos were extracted directly from brochure pages. `scripts/import-beauty-assets.py BROCHURE.pdf HERO.png` reproduces the import using Pillow and pypdf. It removes only backgrounds, protects white packaging and reflective highlights, pads without stretching on transparent canvases, and encodes lossless WebP with alpha. The original PDF, PNG and complete hero composition remain untouched. Responsive WebP sizes retain transparency; `node scripts/check-catalog.mjs` verifies transparent and opaque pixels in every available product photo.
 
 The old menu, quick-view and design-ideas experiment routes redirect to the homepage because they depend on the retired demo catalog; their source files are retained. No navigation, typography, branding or animation system was redesigned.

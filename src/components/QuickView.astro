@@ -291,6 +291,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     position: absolute;
     max-width: none;
     object-fit: cover;
+    /* Keep the original neutral blur stage when source photos have alpha. */
+    background: var(--color-panel);
     filter: blur(40px) saturate(1.15);
   }
   .qv__photo {

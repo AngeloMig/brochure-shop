@@ -2,13 +2,13 @@
 
 Usage: python3 scripts/import-beauty-assets.py BROCHURE.pdf HERO.png
 Requires pypdf and Pillow. Page coordinates refer to the supplied raster pages.
-White margins normalize card proportions; masks only remove decorative backgrounds.
+Transparent margins normalize card proportions; masks only remove backgrounds.
 """
 from io import BytesIO
 from pathlib import Path
 import sys
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from pypdf import PdfReader
 
 root = Path(__file__).resolve().parents[1] / "public/images"
@@ -17,19 +17,60 @@ products.mkdir(parents=True, exist_ok=True)
 pages = PdfReader(sys.argv[1]).pages
 
 
-def photo(page, box, name, polygons=None):
+def photo(page, box, name, polygons=None, preserve_rows=None):
     source = Image.open(BytesIO(pages[page - 1].images[0].data)).convert("RGB")
+    subject = Image.new("L", source.size, 255)
     if polygons:
-        mask = Image.new("L", source.size, 0)
-        draw = ImageDraw.Draw(mask)
+        subject = Image.new("L", source.size, 0)
+        draw = ImageDraw.Draw(subject)
         for polygon in polygons:
             draw.polygon(polygon, fill=255)
-        source = Image.composite(source, Image.new("RGB", source.size, "white"), mask)
-    cutout = source.crop(box)
+    cutout = source.crop(box).convert("RGBA")
+    subject = subject.crop(box)
+
+    # Remove only near-white pixels connected to the outside of the photo.
+    # Interior whites (labels, caps, highlights and the COSRX spatula) stay
+    # opaque behind their photographed outlines. RGB channels are never painted.
+    rgb = cutout.convert("RGB")
+    lowest = ImageChops.darker(ImageChops.darker(*rgb.split()[:2]), rgb.split()[2])
+    candidates = lowest.point(lambda v: 255 if v >= 248 else 0)
+    candidates = ImageChops.lighter(candidates, ImageOps.invert(subject))
+    flood = Image.new("L", (cutout.width + 2, cutout.height + 2), 255)
+    flood.paste(candidates, (1, 1))
+    ImageDraw.floodfill(flood, (0, 0), 128, thresh=0)
+    alpha = flood.crop((1, 1, cutout.width + 1, cutout.height + 1)).point(lambda v: 0 if v == 128 else 255)
+    if polygons:
+        # Their explicit background masks already separate the tubes/swatches.
+        # Do not key out bright silver highlights or the white applicator stem.
+        alpha = subject
+    else:
+        # Seal narrow breaks in very pale photographed outlines, then fill the
+        # enclosed label/cap whites. This derives a matte from the real contour;
+        # it does not paint product pixels or replace their original RGB values.
+        padded = ImageOps.expand(alpha, border=20, fill=0)
+        closed = padded.filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.MinFilter(17)).crop((20, 20, alpha.width + 20, alpha.height + 20))
+        outside = ImageOps.invert(closed)
+        ImageDraw.floodfill(outside, (0, 0), 128, thresh=0)
+        filled = outside.point(lambda v: 0 if v == 128 else 255)
+        alpha = ImageChops.lighter(alpha, filled)
+    if preserve_rows:
+        # Recover the white cap interior between its two photographed edges;
+        # a bright highlight connects it to the white background at the top.
+        # Only alpha is filled, using the actual edge positions in each row.
+        x0, y0, x1, y1 = preserve_rows
+        px = alpha.load()
+        for source_y in range(y0, y1):
+            y = source_y - box[1]
+            edges = [x - box[0] for x in range(x0, x1) if px[x - box[0], y] > 0]
+            if len(edges) > 1:
+                for x in range(edges[0], edges[-1] + 1):
+                    px[x, y] = 255
+    cutout.putalpha(alpha)
+
     fitted = ImageOps.contain(cutout, (800, 800), Image.Resampling.LANCZOS)
-    canvas = Image.new("RGB", (1000, 1000), "white")
+    canvas = Image.new("RGBA", (1000, 1000), (0, 0, 0, 0))
     canvas.paste(fitted, ((1000 - fitted.width) // 2, (1000 - fitted.height) // 2))
-    canvas.save(products / f"{name}.webp", "WEBP", quality=94, method=6)
+    canvas.save(products / f"{name}.webp", "WEBP", lossless=True, exact=True, method=6)
 
 
 # Exact supplied JMCY pixels; remove only the lipstick swatches behind the tubes.
@@ -60,7 +101,7 @@ photo(5, (450, 151, 690, 949), "dazzle-me-get-a-grip-setting-spray", [
 photo(6, (205, 890, 910, 1490), "teashell-brightening-skin-essence-cream")
 photo(6, (290, 2180, 835, 2855), "cosrx-peptide-collagen-hydrogel-eye-patch")
 photo(7, (151, 282, 356, 714), "barefaced-sunkissed-illuminating-sunscreen")
-photo(10, (167, 790, 351, 1310), "grace-glow-midnight-siren-body-mist")
+photo(10, (167, 790, 351, 1310), "grace-glow-midnight-siren-body-mist", preserve_rows=(226, 798, 294, 856))
 
 # Preserve the complete hero composition and packaging; only encode as WebP.
 Image.open(sys.argv[2]).convert("RGB").save(root / "beauty-ritual-hero.webp", "WEBP", quality=92, method=6)
