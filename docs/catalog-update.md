@@ -4,9 +4,9 @@ Production: https://bea-tiktok-broucher.netlify.app/
 
 ## What changed
 
-The existing bea design is retained: wordmark, fonts, navigation, hero heading/description/buttons, section layouts, product cards, quick-view drawer, animation system and responsive breakpoints. Content and photo fitting were updated; product details now appear inside the existing drawer.
+The existing bea design is retained: wordmark, fonts, navigation, hero heading/description/buttons, catalog section layouts, product cards, quick-view drawer and animation system. Product details appear inside the existing drawer. On 9 December, the user explicitly requested a hero layout change: text now overlays the left of the image on desktop, and the image fills the banner frame. On smaller screens, left-aligned copy and a close product crop share one rounded banner.
 
-The supplied banner was encoded as WebP at its original 1672 × 941 dimensions (about 97 KB versus the roughly 946 KB PNG). It is contained inside the existing hero frame, including during its original entrance animation, so the complete composition stays visible without stretching. White space on narrower screens is intentional to preserve both the image and existing layout.
+The supplied banner was encoded as WebP at its original 1672 × 941 dimensions (about 97 KB versus the roughly 946 KB PNG). The current hero uses `object-fit: cover` with the product arrangement anchored right, filling the frame without stretching. Desktop height follows viewport width to keep products clear of the copy. The original image bytes and product packaging remain unchanged; only the displayed crop and text placement change.
 
 Seven product images were extracted from the brochure's raster pages, with transparent square padding and background-only masks. White packaging, labels, reflective highlights and the COSRX spatula are preserved. Source photos use lossless WebP with alpha, and responsive versions retain that transparency. No packaging, labels, logos or product colors were generated or repainted. Original source files in Downloads were not changed. These are brochure-resolution photographs; standalone originals would be welcome for future higher-resolution replacements.
 
@@ -51,7 +51,7 @@ The old design-ideas, menu-options and quickview-options experiment routes depen
 | `src/data/videos.ts` | Replace unrelated demo clips with pending slots associated with featured beauty products |
 | `src/lib/types.ts` | Typed brand, benefits, directions, usage timing, size and variant |
 | `src/config/site.ts` | Hero/share image, beauty spotlight, matching About tiles/copy, pending-video copy and removal of demo notice |
-| `src/components/Hero.astro` | Preserve copy/layout/animation and contain the supplied image at every breakpoint |
+| `src/components/Hero.astro` | Preserve copy and animation, place text on the left of a filled desktop banner, and stack copy with a product crop on mobile |
 | `src/components/ProductCard.astro` | Contain original product photos, retain original colors with normal blending, label pending images and omit nonexistent video thumbnails |
 | `src/components/QuickView.astro` | Render product details and pending values, contain photographs, preserve the neutral decorative blur with alpha photos, avoid empty-gallery modulo and remove sample-price wording |
 | `src/components/Price.astro` | Show “Price pending (PHP)” for unconfirmed prices |
@@ -94,3 +94,5 @@ The code is committed locally. Publication has not succeeded and the live websit
 The existing Netlify dashboard confirms automatic deployments from `AngeloMig/brochure-shop`, branch `main`. Once Git is authenticated with an account that can push, run `git push origin main` and verify the Netlify production build. Alternatively, upload the prepared `Beauty_Ritual_Netlify_Update.zip` through the existing project's manual deployment area using an account with project deployment access. The archive contains the complete tested `dist` output including `_redirects`; no credentials or unrelated local files are included.
 
 The subsequent transparency follow-up is documented in `docs/design-alignment-review.md`. Its latest ready-to-upload archive is `Beauty_Ritual_Netlify_Transparent_Update.zip`; use this newer archive to include the transparent product photos and design-fidelity corrections.
+
+The 9 December hero request supersedes that archive: `Beauty_Ritual_Netlify_Hero_Overlay_Update.zip` includes the latest left-side text and filled image layout. Verified at 320, 390, 768, 1024 and 1280 CSS pixels; the primary CTA still scrolls to Featured, and no horizontal overflow or console errors were observed.

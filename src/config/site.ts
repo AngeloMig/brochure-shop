@@ -56,8 +56,8 @@ export const site = {
     image: '/images/beauty-ritual-hero.webp',
     fallbackImage: '/images/hero-placeholder.svg',
     imageAlt: 'Beauty Ritual banner with Teashell cream, a golden Centella ampoule, JMCY lip color and Grace and Glow Vanilla Velvet mist on stone plinths with white orchids',
-    /** The banner is contained so the complete supplied composition stays visible. */
-    imagePosition: '50% 50%',
+    /** Fill the hero frame while keeping the product arrangement on the right. */
+    imagePosition: '100% 50%',
     headline: 'My favorite finds, all in one place.',
     intro:
       'The products from my TikToks, gathered in one easy catalog. Tap any find for a closer look, then shop it on TikTok.',

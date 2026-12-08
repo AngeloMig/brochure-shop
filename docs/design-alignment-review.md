@@ -2,6 +2,8 @@
 
 Reviewed 8 December 2026 against https://bea-tiktok-broucher.netlify.app/ and the updated local build.
 
+Follow-up, 9 December: the user subsequently requested a hero layout change. The hero now places existing text over the image on the left on desktop and fills the banner with a right-anchored product crop. Mobile uses left-aligned copy above the image within the same banner. The comparison below records the earlier transparency pass; the later hero changes are intentional. All catalog styles remain preserved.
+
 ## Result
 
 All seven available catalog product photographs now use genuine alpha transparency on lossless WebP master files. White labels, caps, applicators, the COSRX spatula, and reflective silver highlights remain part of the products. Background removal uses masks derived from supplied pixels; no product packaging or text was generated. The full hero composition and the existing About lifestyle photograph retain their original backgrounds.
