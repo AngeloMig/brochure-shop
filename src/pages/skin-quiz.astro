@@ -1,0 +1,556 @@
+---
+/**
+ * Skin quiz: four quick questions → a morning and evening routine built from
+ * current finds. All logic and wording lives in src/data/routine.ts; this page
+ * renders every possible step and the script shows the ones that fit.
+ */
+import Page from '../layouts/Page.astro';
+import PageHead from '../components/PageHead.astro';
+import QuickView from '../components/QuickView.astro';
+import Pill from '../components/Pill.astro';
+import { questions, steps, routineProducts, typeTips, typeNames, sensitiveTip } from '../data/routine';
+import { getProduct } from '../lib/catalog';
+import { site } from '../config/site';
+import { withBase } from '../lib/paths';
+import { isUsableUrl, outbound } from '../lib/links';
+
+const php = (n?: number | null) => (typeof n === 'number' ? `₱${n.toLocaleString('en-PH')}` : '');
+const columns = [
+  { id: 'am', label: 'Morning', icon: '☀' },
+  { id: 'pm', label: 'Evening', icon: '☾' },
+] as const;
+const picks = routineProducts.map((r) => {
+  const p = getProduct(r.id);
+  if (!p) throw new Error(`routine.ts: unknown product "${r.id}"`);
+  return { ...r, product: p };
+});
+const config = JSON.stringify({ typeTips, typeNames, sensitiveTip, steps }).replace(/</g, '\\u003c');
+---
+
+<Page
+  title={`Skin quiz — find your AM & PM routine — ${site.brandName}`}
+  description="Answer four quick questions about your skin and get a simple morning and evening routine from BÉLORA finds."
+>
+  <div class="container quiz" data-quiz>
+    <PageHead
+      eyebrow={`${site.brandName} · Skin quiz`}
+      title="Find your ritual"
+      intro="Four quick questions about your skin, then a simple morning and evening routine from the finds on this site."
+    />
+
+    <!-- Questions: one at a time -->
+    <div class="q" data-questions>
+      <div class="q__progress" aria-hidden="true"><span data-bar></span></div>
+      {
+        questions.map((q, i) => (
+          <fieldset class="q__step" data-q={q.id} hidden={i > 0}>
+            <legend>
+              <span class="q__count">
+                Question {i + 1} of {questions.length}
+              </span>
+              <span class="q__title">{q.title}</span>
+            </legend>
+            <div class="q__options">
+              {q.options.map((o) => (
+                <button type="button" class="opt" data-value={o.value}>
+                  <span class="opt__label">{o.label}</span>
+                  {o.hint && <span class="opt__hint">{o.hint}</span>}
+                </button>
+              ))}
+            </div>
+            {i > 0 && (
+              <button type="button" class="q__back" data-back>
+                ← Back
+              </button>
+            )}
+          </fieldset>
+        ))
+      }
+    </div>
+
+    <!-- Result -->
+    <section class="result" data-result hidden aria-labelledby="result-title" tabindex="-1">
+      <div class="result__head">
+        <p class="result__kicker">Your ritual</p>
+        <h2 id="result-title" class="result__title" data-summary></h2>
+        <ul class="tips" role="list" data-tips></ul>
+      </div>
+
+      <div class="cols">
+        {
+          columns.map((col) => (
+            <div class="col" data-col={col.id}>
+              <h3 class="col__title">
+                <span aria-hidden="true">{col.icon}</span> {col.label}
+              </h3>
+              <ol class="col__list" role="list">
+                {steps
+                  .filter((s) => s[col.id])
+                  .map((s) => (
+                    <li class="slot" data-step={s.id} data-when={s.when ?? ''}>
+                      {picks
+                        .filter((r) => r.step === s.id && r[col.id])
+                        .map((r) => (
+                          <div class="pick" data-pick data-concerns={r.concerns.join(' ')}>
+                            <span class="pick__n" data-n />
+                            <button type="button" class="pick__img" data-quickview={r.product.id} aria-label={`Details: ${r.product.name}`}>
+                              <img src={withBase(r.product.image)} alt="" loading="lazy" />
+                            </button>
+                            <span class="pick__text">
+                              <span class="pick__step">
+                                {s.label} · {r.why}
+                              </span>
+                              <span class="pick__name">{r.product.name}</span>
+                              <span class="pick__meta">
+                                <span>{php(r.product.pricePhp)}</span>
+                                <span class="pick__for" data-for hidden />
+                              </span>
+                            </span>
+                            <span class="pick__actions">
+                              <button type="button" class="mini" data-quickview={r.product.id}>
+                                Details
+                              </button>
+                              {isUsableUrl(r.product.affiliateUrl) && (
+                                <a class="mini mini--dark" href={r.product.affiliateUrl} {...outbound}>
+                                  TikTok<span class="visually-hidden"> (opens in a new tab)</span>
+                                </a>
+                              )}
+                            </span>
+                          </div>
+                        ))}
+                      <div class="pick pick--soon" data-soon hidden>
+                        <span class="pick__n" data-n />
+                        <span class="pick__img pick__img--soon" aria-hidden="true">✦</span>
+                        <span class="pick__text">
+                          <span class="pick__step">{s.label}</span>
+                          <span class="pick__name">Your {s.noun}</span>
+                          <span class="pick__meta">A {site.brandName} {s.noun} pick is coming soon</span>
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+              </ol>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="result__foot">
+        <button type="button" class="pill pill--secondary" data-restart>
+          <span class="pill__fill" aria-hidden="true"></span>
+          <span class="pill__label">Retake the quiz</span>
+        </button>
+        <Pill href={withBase('/collections/skincare/')} label="Browse all skincare" />
+      </div>
+      <p class="fine">
+        General suggestions based on each product’s listing, not medical advice. Read the label and patch-test new
+        skincare. {site.disclosure}
+      </p>
+    </section>
+  </div>
+  <script type="application/json" id="quiz-config" set:html={config} />
+  <QuickView />
+</Page>
+
+<style>
+  .quiz {
+    padding-bottom: var(--section-space);
+  }
+  /* Questions */
+  .q {
+    max-width: 760px;
+  }
+  .q__progress {
+    height: 3px;
+    margin-bottom: 28px;
+    border-radius: 2px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+  .q__progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--color-ink);
+    transition: width 420ms var(--ease-out);
+  }
+  .q__step {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    animation: rise 420ms var(--ease-out);
+  }
+  .q__step[hidden] {
+    display: none;
+  }
+  .q__step legend {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .q__count {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .q__title {
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .q__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .opt {
+    display: grid;
+    gap: 4px;
+    min-height: 76px;
+    padding: 18px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    text-align: left;
+    transition:
+      border-color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease,
+      transform var(--dur) var(--ease-out);
+  }
+  .opt:hover {
+    border-color: var(--color-ink);
+    transform: translateY(-2px);
+  }
+  .opt[aria-pressed='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-panel);
+  }
+  .opt__label {
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+  .opt__hint {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .q__back {
+    margin-top: 18px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .q__back:hover {
+    color: var(--color-ink);
+  }
+
+  /* Result */
+  .result[hidden] {
+    display: none;
+  }
+  .result {
+    animation: rise 520ms var(--ease-out);
+  }
+  .result:focus {
+    outline: none;
+  }
+  .result__kicker {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .result__title {
+    margin-top: 8px;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .tips {
+    display: grid;
+    gap: 6px;
+    max-width: 64ch;
+    margin-top: 14px;
+  }
+  .tips li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--color-muted);
+    line-height: 1.55;
+  }
+  .tips li::before {
+    content: '';
+    position: absolute;
+    top: 0.65em;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-ink);
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .col {
+    padding: 20px;
+    border-radius: var(--radius-panel);
+    background: var(--color-panel);
+  }
+  .col__title {
+    margin-bottom: 12px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .col__list {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+  }
+  .slot[hidden],
+  .pick[hidden] {
+    display: none;
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: 24px 64px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px 10px 10px;
+    border-radius: 18px;
+    background: var(--color-bg);
+  }
+  .pick__n {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .pick__img {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: var(--color-panel);
+    overflow: hidden;
+  }
+  .pick__img img {
+    width: 86%;
+    height: 86%;
+    object-fit: contain;
+    transition: scale var(--dur) var(--ease-out);
+  }
+  .pick__img:hover img {
+    scale: 1.06;
+  }
+  .pick__img--soon {
+    color: var(--color-muted);
+  }
+  .pick--soon {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .pick__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .pick__step {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+  .pick__name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .pick__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  .pick__for {
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-panel);
+    color: var(--color-ink);
+  }
+  .pick__for[hidden] {
+    display: none;
+  }
+  .pick__actions {
+    display: grid;
+    gap: 6px;
+  }
+  .mini {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    text-decoration: none;
+  }
+  .mini:hover {
+    border-color: var(--color-ink);
+  }
+  .mini--dark {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+  }
+  .result__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .fine {
+    max-width: 72ch;
+    margin-top: 18px;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .q__step,
+    .result {
+      animation: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .cols {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 480px) {
+    .pick {
+      grid-template-columns: 24px 56px 1fr;
+    }
+    .pick__img {
+      width: 56px;
+      height: 56px;
+    }
+    .pick__actions {
+      grid-column: 2 / -1;
+      grid-auto-flow: column;
+      justify-content: start;
+    }
+  }
+</style>
+
+<script>
+  type Cfg = {
+    typeTips: Record<string, string>;
+    typeNames: Record<string, string>;
+    sensitiveTip: string;
+  };
+  const cfg: Cfg = JSON.parse(document.getElementById('quiz-config')!.textContent || '{}');
+  const root = document.querySelector<HTMLElement>('[data-quiz]')!;
+  const qWrap = root.querySelector<HTMLElement>('[data-questions]')!;
+  const stepsEls = [...root.querySelectorAll<HTMLFieldSetElement>('[data-q]')];
+  const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+  const result = root.querySelector<HTMLElement>('[data-result]')!;
+  const concernNames: Record<string, string> = {
+    dullness: 'dullness & dark spots',
+    dryness: 'dryness',
+    redness: 'redness',
+    puffiness: 'puffy eyes',
+    simple: 'a simple routine',
+  };
+  const answers: Record<string, string> = {};
+  let at = 0;
+
+  function show(i: number) {
+    at = i;
+    stepsEls.forEach((f, n) => (f.hidden = n !== i));
+    bar.style.width = `${(i / stepsEls.length) * 100}%`;
+    stepsEls[i].querySelector<HTMLButtonElement>('.opt')?.focus({ preventScroll: true });
+  }
+
+  stepsEls.forEach((f, i) => {
+    f.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) =>
+      b.addEventListener('click', () => {
+        answers[f.dataset.q!] = b.dataset.value!;
+        f.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        if (i < stepsEls.length - 1) window.setTimeout(() => show(i + 1), 160);
+        else window.setTimeout(build, 160);
+      }),
+    );
+    f.querySelector('[data-back]')?.addEventListener('click', () => show(i - 1));
+  });
+
+  function build() {
+    const concern = answers.concern;
+    // Each step: hide conditional ones, pick the find that best matches the concern.
+    root.querySelectorAll<HTMLElement>('[data-col]').forEach((col) => {
+      let n = 0;
+      col.querySelectorAll<HTMLElement>('.slot').forEach((slot) => {
+        const when = slot.dataset.when;
+        const off = (when === 'puffiness' && concern !== 'puffiness') || (when === 'makeup' && answers.makeup !== 'yes');
+        slot.hidden = off;
+        if (off) return;
+        const options = [...slot.querySelectorAll<HTMLElement>('[data-pick]')];
+        const score = (el: HTMLElement) => (el.dataset.concerns!.split(' ').includes(concern) ? 1 : 0);
+        const best = options.reduce<HTMLElement | null>((a, b) => (!a || score(b) > score(a) ? b : a), null);
+        options.forEach((o) => (o.hidden = o !== best));
+        slot.querySelector<HTMLElement>('[data-soon]')!.hidden = Boolean(best);
+        const shown = best ?? slot.querySelector<HTMLElement>('[data-soon]')!;
+        shown.querySelector('[data-n]')!.textContent = String(++n);
+        const tag = best?.querySelector<HTMLElement>('[data-for]');
+        if (tag) {
+          tag.hidden = !(best && score(best) && concern !== 'simple');
+          tag.textContent = `For ${concernNames[concern]}`;
+        }
+      });
+    });
+
+    const type = answers.type;
+    root.querySelector('[data-summary]')!.textContent =
+      `${cfg.typeNames[type]} skin · focus on ${concernNames[concern]}`;
+    const tips = [cfg.typeTips[type]];
+    if (answers.sensitive !== 'no') tips.push(cfg.sensitiveTip);
+    if (answers.makeup === 'yes') tips.push('Let sunscreen settle for a few minutes before makeup.');
+    root.querySelector('[data-tips]')!.replaceChildren(
+      ...tips.map((t) => Object.assign(document.createElement('li'), { textContent: t })),
+    );
+
+    bar.style.width = '100%';
+    qWrap.hidden = true;
+    result.hidden = false;
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    (window as any).beaTrack?.('Skin quiz', { type, concern });
+  }
+
+  root.querySelector('[data-restart]')!.addEventListener('click', () => {
+    Object.keys(answers).forEach((k) => delete answers[k]);
+    root.querySelectorAll('.opt').forEach((o) => o.removeAttribute('aria-pressed'));
+    result.hidden = true;
+    qWrap.hidden = false;
+    show(0);
+    qWrap.scrollIntoView({ block: 'start' });
+  });
+</script>

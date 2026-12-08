@@ -7,11 +7,12 @@
 import { site } from '../config/site';
 import { isUsableUrl, external, contactRows } from '../lib/links';
 import Pill from './Pill.astro';
+import { navHref } from '../lib/paths';
 
 const year = new Date().getFullYear();
 const hasProfile = isUsableUrl(site.tiktokProfileUrl);
 const rows = contactRows(site.contact);
-const links = [...site.nav, ...site.footerNav];
+const links = [...site.nav, ...site.footerNav].map((l) => ({ ...l, href: navHref(l.href, Astro.url.pathname) }));
 ---
 
 <footer class="footer">
@@ -300,12 +301,12 @@ const links = [...site.nav, ...site.footerNav];
     height: 0.145em;
     margin-left: 0.2em;
     border-radius: 50%;
-    background: var(--color-accent);
+    background: var(--color-gold);
     align-self: center;
   }
   .is-outline .marquee__dot {
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+    box-shadow: inset 0 0 0 1.5px var(--color-gold);
   }
   @keyframes marquee {
     to {

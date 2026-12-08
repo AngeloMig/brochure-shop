@@ -16,7 +16,7 @@ const name = site.brandName;
 const chars = [...(name.charAt(0) + name.slice(1).toLowerCase())];
 ---
 
-<a href={href} class="wordmark" aria-label={`${site.brandName} — back to top`}>
+<a href={href} class="wordmark" aria-label={href === '#top' ? `${site.brandName} — back to top` : `${site.brandName} — home`}>
   <span class="wordmark__word" aria-hidden="true">
     {
       chars.map((c, i) => (

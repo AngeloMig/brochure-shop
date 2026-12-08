@@ -102,6 +102,22 @@ const { faq } = site;
   summary:hover .faq__icon::after {
     background: var(--color-on-dark);
   }
+  /* An open question: gold ring and gold minus (solid gold on hover) */
+  .faq__item[open] .faq__icon {
+    box-shadow: inset 0 0 0 1px var(--color-gold);
+  }
+  .faq__item[open] .faq__icon::before,
+  .faq__item[open] .faq__icon::after {
+    background: var(--color-gold);
+  }
+  .faq__item[open] summary:hover .faq__icon {
+    background: var(--color-gold);
+    box-shadow: none;
+  }
+  .faq__item[open] summary:hover .faq__icon::before,
+  .faq__item[open] summary:hover .faq__icon::after {
+    background: var(--color-on-dark);
+  }
 
   .faq__answer {
     padding: 0 22px 22px;

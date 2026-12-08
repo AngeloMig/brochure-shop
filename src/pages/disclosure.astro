@@ -1,0 +1,119 @@
+---
+/**
+ * Disclosure & privacy — what the site is, how links and prices work, and
+ * what it does (and doesn't) collect. Keep this in step with the site: if
+ * analytics or forms are added, update the Privacy section.
+ */
+import Page from '../layouts/Page.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../config/site';
+import { withBase } from '../lib/paths';
+
+const analyticsOn = Boolean(site.analytics.plausibleDomain);
+const updated = 'December 2026';
+---
+
+<Page
+  title={`Disclosure & privacy — ${site.brandName}`}
+  description={`How ${site.brandName} works: affiliate links, prices, buying on TikTok Shop and privacy.`}
+>
+  <div class="container doc">
+    <PageHead
+      eyebrow={`${site.brandName} · Disclosure & privacy`}
+      title="How this site works"
+      intro="The short version: I share finds, TikTok Shop sells them, and this site doesn’t collect your personal data."
+    />
+
+    <div class="doc__body">
+      <section aria-labelledby="d-aff">
+        <h2 id="d-aff">Affiliate links</h2>
+        <p>{site.disclosure}</p>
+        <p>Every “View on TikTok” button is an affiliate link and opens TikTok Shop in a new tab.</p>
+      </section>
+
+      <section aria-labelledby="d-price">
+        <h2 id="d-price">Prices</h2>
+        <p>{site.pricingNotice}</p>
+      </section>
+
+      <section aria-labelledby="d-buy">
+        <h2 id="d-buy">Buying</h2>
+        <p>
+          {site.brandName} doesn’t sell anything. Orders, payment, shipping and returns are handled by TikTok Shop and
+          the seller. For help with an order, please contact the seller through TikTok Shop.
+        </p>
+      </section>
+
+      <section aria-labelledby="d-advice">
+        <h2 id="d-advice">Product information</h2>
+        <p>
+          Descriptions, ingredients and routine suggestions are for general information, based on each product’s
+          listing and label. They aren’t medical advice. Always read the label and patch-test new skincare.
+        </p>
+      </section>
+
+      <section aria-labelledby="d-privacy">
+        <h2 id="d-privacy">Privacy</h2>
+        <p>This site has no accounts and no sign-up forms, and it doesn’t use tracking cookies.</p>
+        <p>
+          {
+            analyticsOn
+              ? 'Visits and button clicks are counted with Plausible Analytics, which is cookie-free and doesn’t collect personal data.'
+              : 'Visits are not tracked. If visit counting is switched on later, it will use Plausible Analytics, which is cookie-free and doesn’t collect personal data.'
+          }
+        </p>
+        <p>
+          The logo font loads from Google Fonts, which receives your IP address to deliver the font, as any website
+          visit does. The site is hosted on Netlify. TikTok has its own privacy policy for anything you do on TikTok
+          Shop.
+        </p>
+      </section>
+
+      <section aria-labelledby="d-contact">
+        <h2 id="d-contact">Contact</h2>
+        <p>
+          Questions about this page or business enquiries:
+          <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+        </p>
+      </section>
+
+      <p class="doc__updated">Last updated {updated}</p>
+      <a class="doc__back" href={withBase('/')}>← Back to all finds</a>
+    </div>
+  </div>
+</Page>
+
+<style>
+  .doc__body {
+    display: grid;
+    gap: 36px;
+    max-width: 680px;
+    padding-bottom: var(--section-space);
+  }
+  .doc h2 {
+    margin-bottom: 8px;
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .doc p {
+    color: var(--color-muted);
+    line-height: 1.7;
+  }
+  .doc p + p {
+    margin-top: 10px;
+  }
+  .doc a {
+    color: var(--color-ink);
+    text-underline-offset: 3px;
+  }
+  .doc__updated {
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+  .doc__back {
+    justify-self: start;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+</style>

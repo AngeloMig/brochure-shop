@@ -1,0 +1,149 @@
+---
+/** All collections as large tiles: name, count and a few product cutouts. */
+import Page from '../../layouts/Page.astro';
+import PageHead from '../../components/PageHead.astro';
+import { collections, productsIn } from '../../data/collections';
+import { site } from '../../config/site';
+import { withBase } from '../../lib/paths';
+---
+
+<Page
+  title={`Collections — ${site.brandName}`}
+  description={`Browse ${site.brandName} finds by collection: skincare, makeup, fragrance, body care and personal care.`}
+>
+  <div class="container">
+    <PageHead
+      eyebrow={`${site.brandName} · Collections`}
+      title="Shop by collection"
+      intro="Every find, grouped the way you shop. Tap a collection to see its finds."
+    />
+
+    <ul class="tiles" role="list">
+      {
+        collections.map((c, i) => {
+          const items = productsIn(c);
+          return (
+            <li class:list={['tile', i === 0 && 'tile--wide', items.length === 0 && 'tile--soon']}>
+              <a href={withBase(`/collections/${c.slug}/`)}>
+                <span class="tile__art" aria-hidden="true">
+                  {items.length > 0 ? (
+                    items.slice(0, 3).map((p) => <img src={withBase(p.image)} alt="" loading="lazy" />)
+                  ) : (
+                    <img class="tile__flower" src={withBase(site.about.image)} alt="" loading="lazy" />
+                  )}
+                </span>
+                <span class="tile__text">
+                  <span class="tile__name">{c.name}</span>
+                  <span class="tile__meta">
+                    {items.length > 0 ? `${items.length} ${items.length === 1 ? 'find' : 'finds'}` : 'Coming soon'}
+                  </span>
+                </span>
+                <svg class="tile__go" viewBox="0 0 8 10" width="8" height="10" aria-hidden="true">
+                  <path d="M0 0v10l8-5z" fill="currentColor" />
+                </svg>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</Page>
+
+<style>
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-cards);
+    padding-bottom: var(--section-space);
+  }
+  .tile--wide {
+    grid-column: 1 / -1;
+  }
+  .tile a {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: clamp(220px, 28vw, 360px);
+    padding: 20px;
+    border-radius: var(--radius-panel);
+    background: var(--color-panel);
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .tile--soon a {
+    background: #f4f1ec;
+  }
+  .tile__art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4%;
+    min-height: 0;
+  }
+  .tile__art img {
+    width: 30%;
+    max-width: 180px;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 600ms var(--ease-out);
+  }
+  .tile__art img:nth-child(2) {
+    translate: 0 -8%;
+  }
+  .tile a:hover .tile__art img {
+    transform: translateY(-6px) scale(1.04);
+  }
+  .tile a:hover .tile__art img:nth-child(2) {
+    transition-delay: 60ms;
+  }
+  .tile a:hover .tile__art img:nth-child(3) {
+    transition-delay: 120ms;
+  }
+  .tile__art .tile__flower {
+    width: 46%;
+    max-width: 220px;
+    opacity: 0.75;
+  }
+  .tile__text {
+    display: grid;
+    gap: 2px;
+  }
+  .tile__name {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+    font-weight: 800;
+    letter-spacing: var(--display-tracking);
+    text-transform: uppercase;
+  }
+  .tile__meta {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .tile__go {
+    position: absolute;
+    right: 24px;
+    bottom: 28px;
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .tile a:hover .tile__go {
+    transform: translateX(3px);
+  }
+  @media (min-width: 900px) {
+    .tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .tile--wide {
+      grid-column: span 2;
+      grid-row: span 2;
+    }
+    .tile--wide a {
+      min-height: 100%;
+    }
+  }
+  @media (max-width: 520px) {
+    .tiles {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -5,7 +5,7 @@
  * gets #find-<id> while it's open, so a single find can be shared directly.
  */
 import { getProduct, products, videosForProduct } from '../lib/catalog';
-import { ingredientNotes } from '../data/ingredients';
+import { ingredientNotes, scentNoteNotes } from '../data/ingredients';
 import { imageAttrs } from '../lib/images';
 import { isUsableUrl } from '../lib/links';
 import { withBase } from '../lib/paths';
@@ -23,7 +23,12 @@ const data = Object.fromEntries(
     {
       name: p.name,
       title: withoutBrand(p.name, p.brand),
-      ingredients: p.ingredients?.map((name) => ({ name, note: ingredientNotes[name] ?? '' })) ?? null,
+      // Fragrances list scent notes in the same row; everything else lists key ingredients.
+      tagKind: p.ingredients?.length ? 'ingredient' : 'note',
+      ingredients:
+        (p.ingredients?.length
+          ? p.ingredients.map((name) => ({ name, note: ingredientNotes[name] ?? '' }))
+          : p.scentNotes?.map((name) => ({ name, note: scentNoteNotes[name] ?? '' }))) ?? null,
       goodFor: p.goodFor ?? null,
       pair: pair
         ? {
@@ -117,7 +122,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       <p class="qv__desc" data-qv-desc></p>
       <p class="qv__offer" data-qv-offer hidden></p>
       <div class="qv__ingredients" data-qv-ing hidden>
-        <p class="qv__mini">Key ingredients</p>
+        <p class="qv__mini" data-qv-ing-label>Key ingredients</p>
         <ul class="qv__tags" role="list" data-qv-ing-list></ul>
         <p class="qv__ing-note" id="qv-ing-note" aria-live="polite" data-qv-ing-note></p>
       </div>
@@ -290,7 +295,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     place-items: center;
     width: 28px;
     height: 28px;
-    border: 1px solid var(--color-ink);
+    border: 1px solid var(--color-gold);
     border-radius: 50%;
     color: var(--color-muted);
     font-size: 0.75rem;
@@ -367,8 +372,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       background-color var(--dur-fast) ease;
   }
   .qv__tag[data-on] {
-    border-color: var(--color-ink);
-    background: var(--color-panel);
+    border-color: var(--color-gold);
+    background: #faf6ee;
   }
   /* One quiet line: hint by default, the ingredient's role on hover/tap */
   .qv__ing-note {
@@ -1029,6 +1034,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     name: string;
     title: string;
     ingredients: { name: string; note: string }[] | null;
+    tagKind: 'ingredient' | 'note';
     goodFor: string[] | null;
     pair: { id: string; name: string; note: string; pricePhp: number | null; thumb: string } | null;
     category: string;
@@ -1318,6 +1324,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       }),
     );
     $('[data-qv-ing]').hidden = !entry.ingredients?.length;
+    $('[data-qv-ing-label]').textContent = entry.tagKind === 'note' ? 'Scent notes' : 'Key ingredients';
+    tagKind = entry.tagKind;
     showIngredient(null);
 
     $('[data-qv-good-text]').textContent = (entry.goodFor ?? []).join(' · ');
@@ -1346,15 +1354,16 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   // Ingredient notes: hover, focus or tap a tag → one muted line explains it.
   const ingList = $('[data-qv-ing-list]');
   const ingNote = $('[data-qv-ing-note]');
-  const ingHint = matchMedia('(hover: hover)').matches
-    ? 'Hover an ingredient to see what it does'
-    : 'Tap an ingredient to see what it does';
+  const verb = matchMedia('(hover: hover)').matches ? 'Hover' : 'Tap';
+  let tagKind: 'ingredient' | 'note' = 'ingredient';
+  const ingHint = () =>
+    tagKind === 'note' ? `${verb} a note to see what it brings` : `${verb} an ingredient to see what it does`;
   let pinnedTag: HTMLElement | null = null;
   function showIngredient(tag: HTMLElement | null) {
     ingList.querySelectorAll('.qv__tag').forEach((t) => t.toggleAttribute('data-on', t === tag));
     const note = tag?.dataset.note;
     ingNote.toggleAttribute('data-hint', !note);
-    ingNote.textContent = note ? `${tag!.textContent} · ${note}` : ingHint;
+    ingNote.textContent = note ? `${tag!.textContent} · ${note}` : ingHint();
   }
   const tagFrom = (e: Event) => (e.target as Element).closest<HTMLElement>('.qv__tag');
   ingList.addEventListener('pointerover', (e) => {

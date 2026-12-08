@@ -17,3 +17,11 @@ export const ingredientNotes: Record<string, string> = {
   'Vitamin E': 'An antioxidant that nourishes and helps protect skin.',
   'Collagen Peptide': 'Helps skin hold moisture and feel smooth.',
 };
+
+/** What each fragrance note brings, for the same hover/tap line ("Scent notes"). */
+export const scentNoteNotes: Record<string, string> = {
+  'Frothy milk': 'Soft, creamy and comforting.',
+  'Creamy chocolate': 'Rich, warm sweetness.',
+  Coconut: 'A light, tropical touch.',
+  'Fluffy marshmallow': 'Sugary, soft and cozy.',
+};

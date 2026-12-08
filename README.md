@@ -31,7 +31,8 @@ The site uses the domain root (`base: '/'`). Canonical and social-sharing URLs d
 | Category chips and their order | `categories` in `src/data/products.ts` |
 | Videos (caption, thumbnail, TikTok URL, related products) | `src/data/videos.ts` |
 | Colours, type, radii, spacing | `src/styles/tokens.css` |
-| Hero arrangement | `public/images/belora/hero/approved-product-arrangement.webp` (approved cover crop, unchanged) |
+| Hero arrangement | `public/images/belora/hero/approved-product-arrangement-gold.webp`: the approved cover crop (`approved-product-arrangement.webp`, unchanged) with gold stamens and leaves on the sampaguita |
+| Gold sampaguita | `node scripts/gold-sampaguita.mjs` remakes both gold copies (hero and `illustrations/sampaguita-pencil-gold.webp`) from the originals |
 | Product photos | `public/images/products/<id>.webp`, made by `node scripts/prepare-belora-assets.mjs` |
 
 ### Links

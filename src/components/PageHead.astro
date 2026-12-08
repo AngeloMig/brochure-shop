@@ -1,0 +1,39 @@
+---
+/** Heading block for inner pages: small spaced eyebrow, big title, intro. */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+}
+const { eyebrow, title, intro } = Astro.props;
+---
+
+<header class="page-head">
+  {eyebrow && <p class="page-head__eyebrow">{eyebrow}</p>}
+  <h1 class="display page-head__title">{title}</h1>
+  {intro && <p class="lede page-head__intro">{intro}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-head {
+    display: grid;
+    gap: 14px;
+    padding-block: clamp(40px, 6vw, 88px) clamp(28px, 4vw, 48px);
+  }
+  .page-head__eyebrow {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .page-head__title {
+    max-width: 18ch;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  }
+  .page-head__intro {
+    max-width: 56ch;
+    color: var(--color-muted);
+  }
+</style>

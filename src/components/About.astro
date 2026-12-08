@@ -104,6 +104,9 @@ const side = [
     height: 100%;
     object-fit: contain;
     padding: 8% 10%;
+    /* Gold frame around the gold sampaguita */
+    outline: 1px solid rgb(168 131 71 / 0.55);
+    outline-offset: -18px;
   }
   .about__center {
     position: relative;
@@ -119,6 +122,15 @@ const side = [
   .about__eyebrow {
     color: var(--color-muted);
     letter-spacing: 0.22em;
+  }
+  .about__eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    margin-right: 10px;
+    vertical-align: middle;
+    background: var(--color-gold);
   }
   .about__statement {
     max-width: 18ch;

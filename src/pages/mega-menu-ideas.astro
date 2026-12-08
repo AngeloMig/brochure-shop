@@ -1,0 +1,1481 @@
+---
+/**
+ * Preview page: 10 ideas for the header's Collections mega menu.
+ * Visit /mega-menu-ideas. Not linked from the site and hidden from search.
+ * Every panel is built from the real collections, products and routine data,
+ * so new finds show up here automatically. Product tiles open the real popup.
+ */
+import Base from '../layouts/Base.astro';
+import QuickView from '../components/QuickView.astro';
+import Pill from '../components/Pill.astro';
+import { collections, productsIn, typesIn } from '../data/collections';
+import { routineProducts, steps } from '../data/routine';
+import { getProduct, products } from '../lib/catalog';
+import { site } from '../config/site';
+import { withBase } from '../lib/paths';
+import type { Product } from '../lib/types';
+
+const php = (n?: number | null) => (typeof n === 'number' ? `₱${n.toLocaleString('en-PH')}` : '');
+const p = (id: string) => getProduct(id)!;
+const href = (slug: string) => withBase(`/collections/${slug}/`);
+const img = (path: string) => withBase(path);
+const short = (x: Product) => x.name.replace(new RegExp(`^${x.brand}\\s*`, 'i'), '');
+
+const cols = collections.map((c) => ({ ...c, items: productsIn(c), types: typesIn(c) }));
+const live = cols.filter((c) => c.items.length > 0);
+const soon = cols.filter((c) => c.items.length === 0);
+const total = products.length;
+const spotlight = p('teashell-brightening-cream');
+const deal = products.find((x) => x.badge);
+
+// 3 · Ritual timeline: every routine step, with its find(s) or a "coming soon" dot.
+const ritual = steps.map((s) => ({
+  ...s,
+  finds: routineProducts.filter((r) => r.step === s.id).map((r) => p(r.id)),
+}));
+
+// 4 · Concerns come from each product's own listing (routine.ts), never inferred.
+const concernList = [
+  { id: 'dullness', name: 'Dullness & dark spots' },
+  { id: 'dryness', name: 'Dryness' },
+  { id: 'redness', name: 'Redness' },
+  { id: 'puffiness', name: 'Puffy eyes' },
+].map((c) => ({ ...c, finds: routineProducts.filter((r) => r.concerns.includes(c.id as never)).map((r) => p(r.id)) }));
+
+// 7 · Price bands, worked out from the catalog.
+const priced = products.filter((x) => typeof x.pricePhp === 'number').sort((a, b) => a.pricePhp! - b.pricePhp!);
+const bands = [
+  { name: 'Under ₱150', note: 'Little treats', finds: priced.filter((x) => x.pricePhp! < 150) },
+  { name: '₱150 – ₱300', note: 'Everyday favorites', finds: priced.filter((x) => x.pricePhp! >= 150 && x.pricePhp! <= 300) },
+  { name: '₱300 and up', note: 'Worth the splurge', finds: priced.filter((x) => x.pricePhp! > 300) },
+];
+
+// 8 · Textures, matched to what each product photo shows (see imageAlt).
+const textures = [
+  { name: 'Gel & serum', image: '/images/belora/textures/clear-gel.webp', ids: ['skin1004-centella-ampoule', 'cosrx-hydrogel-eye-patch'] },
+  { name: 'Cream', image: '/images/belora/textures/white-cream.webp', ids: ['teashell-brightening-cream', 'barefaced-sunkissed-sunscreen'] },
+  { name: 'Color', image: '/images/belora/textures/lip-color.webp', ids: ['jmcy-velvet-matte-lip-color', 'jmcy-solid-lip-gloss', 'jmcy-brow-mascara-03'] },
+  { name: 'Mist & oil', image: p('dazzle-me-hydro-fix').image, cutout: true, ids: ['dazzle-me-hydro-fix', 'fresh-sanrio-milk-marshmallow', 'organic-skin-collagen-peptide-duo'] },
+].map((t) => ({ ...t, finds: t.ids.map(p) }));
+
+const ideas = [
+  { id: 'classic', title: 'The Classic', kind: 'Safe & clear', note: 'Columns per collection with their product types, plus one featured find. Familiar, scannable, grows with the catalog.', mobile: 'Collapses into an accordion inside the Menu sheet.' },
+  { id: 'shelf', title: 'The Shelf', kind: 'Visual', note: 'Big image tiles with real product cutouts, like a beauty-counter shelf. Empty collections show the sampaguita and “Coming soon”.', mobile: 'Becomes a swipeable row of tiles.' },
+  { id: 'ritual', title: 'The Ritual Line', kind: 'On-brand', note: 'Shop skincare in routine order, Cleanse → Set. Empty steps show a soft dot, so the gaps feel intentional while new finds arrive.', mobile: 'A vertical numbered list.' },
+  { id: 'concern', title: 'Shop by Concern', kind: 'Helpful', note: 'Concerns taken from each product’s listing, with a card that sends unsure shoppers to the skin quiz.', mobile: 'Concern chips, then the quiz card.' },
+  { id: 'editorial', title: 'The Contents Page', kind: 'Creative', note: 'Styled like the table of contents of a beauty magazine: Vol. 01, page numbers, one big editorial photo.', mobile: 'Contents list only; photo hidden.' },
+  { id: 'split', title: 'Hover Preview', kind: 'Interactive', note: 'Hover (or tap) a collection on the left and its finds slide in on the right. Try it.', mobile: 'Tap a collection to open its finds below it.' },
+  { id: 'price', title: 'Shop by Price', kind: 'Sales', note: 'Price bands worked out from the catalog, plus the current Buy 1 Get 1 deal front and center.', mobile: 'Bands as chips, deal banner first.' },
+  { id: 'texture', title: 'Shop by Texture', kind: 'Sensory', note: 'Gel, cream, color, mist: browse by what it feels like, using the brochure’s texture swatches.', mobile: 'Two-by-two swatch grid.' },
+  { id: 'index', title: 'The Big Index', kind: 'Bold', note: 'Huge display-type collection names. Hover one and a product photo follows your cursor. Try it.', mobile: 'Big names stacked; no cursor photo.' },
+  { id: 'bento', title: 'The Bento Box', kind: 'Everything', note: 'A bento grid that mixes collections, the skin quiz and the deal in one glance.', mobile: 'Tiles stack in one column.' },
+];
+---
+
+<Base noindex title="Collections menu ideas — BÉLORA">
+  <div class="lab">
+    <header class="lab__head">
+      <p class="lab__kicker">Preview · not part of the live site</p>
+      <h1>10 ideas for the Collections menu</h1>
+      <p>Each dropdown is shown open under a mock header, built from the real collections and {total} finds. New products and collections appear in every idea automatically. Product tiles open the real popup.</p>
+      <nav class="toc" aria-label="Ideas">
+        {ideas.map((i, n) => <a href={`#${i.id}`}><span>{n + 1}</span>{i.title}</a>)}
+      </nav>
+    </header>
+
+    {
+      ideas.map((idea, n) => (
+        <section class="idea" id={idea.id} aria-labelledby={`${idea.id}-t`}>
+          <div class="idea__meta">
+            <span class="idea__n">{String(n + 1).padStart(2, '0')}</span>
+            <div>
+              <p class="idea__kind">{idea.kind}</p>
+              <h2 id={`${idea.id}-t`}>{idea.title}</h2>
+              <p class="idea__note">{idea.note}</p>
+              <p class="idea__mobile"><b>On mobile</b> {idea.mobile}</p>
+            </div>
+          </div>
+
+          <div class="stage">
+            <div class="bar" aria-hidden="true">
+              <span class="bar__links">
+                <span>All Finds</span>
+                <span class="bar__open">Collections <i /></span>
+                <span>Skin Quiz</span>
+                <span>About</span>
+              </span>
+              <span class="bar__logo">
+                B<em>élo</em>ra
+              </span>
+              <span class="bar__cta">Follow on TikTok</span>
+            </div>
+
+            {/* 1 · The Classic */}
+            {idea.id === 'classic' && (
+              <div class="mm classic">
+                <div class="classic__cols">
+                  {cols.map((c) => (
+                    <div class="classic__col">
+                      <a class="mm__h" href={href(c.slug)}>{c.name}</a>
+                      {c.types.length ? (
+                        <ul role="list">
+                          {c.types.map((t) => (
+                            <li><a href={href(c.slug)}>{t}</a></li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p class="mm__soon">Coming soon</p>
+                      )}
+                      <a class="mm__all" href={href(c.slug)}>
+                        {c.items.length ? `Shop all ${c.items.length}` : 'Get notified'} →
+                      </a>
+                    </div>
+                  ))}
+                </div>
+                <button class="classic__feature" type="button" data-quickview={spotlight.id} aria-haspopup="dialog">
+                  <span class="classic__img"><img src={img('/images/belora/spotlight/teashell-single-jar.webp')} alt="" /></span>
+                  <span class="mm__eyebrow">Featured find</span>
+                  <span class="classic__name">{short(spotlight)}</span>
+                  <span class="mm__price">{spotlight.brand} · {php(spotlight.pricePhp)}</span>
+                </button>
+              </div>
+            )}
+
+            {/* 2 · The Shelf */}
+            {idea.id === 'shelf' && (
+              <div class="mm shelf">
+                {cols.map((c) => (
+                  <a class:list={['shelf__tile', !c.items.length && 'is-soon']} href={href(c.slug)}>
+                    <span class="shelf__art">
+                      {c.items.length ? (
+                        c.items.slice(0, 3).map((x) => <img src={img(x.image)} alt="" />)
+                      ) : (
+                        <img class="shelf__flower" src={img('/images/belora/illustrations/sampaguita-pencil-transparent.webp')} alt="" />
+                      )}
+                    </span>
+                    <span class="shelf__name">{c.name}</span>
+                    <span class="shelf__count">{c.items.length ? `${c.items.length} ${c.items.length === 1 ? 'find' : 'finds'}` : 'Coming soon'}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {/* 3 · The Ritual Line */}
+            {idea.id === 'ritual' && (
+              <div class="mm ritual">
+                <div class="ritual__head">
+                  <p class="mm__eyebrow">Skincare, in routine order</p>
+                  <a class="mm__all" href={withBase('/skin-quiz/')}>Build my AM &amp; PM routine →</a>
+                </div>
+                <ol class="ritual__line" role="list">
+                  {ritual.map((s, i) => (
+                    <li class:list={['ritual__step', !s.finds.length && 'is-empty']}>
+                      <span class="ritual__dot">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="ritual__label">{s.label}</span>
+                      <span class="ritual__when">{s.am && s.pm ? 'AM · PM' : s.am ? 'AM' : 'PM'}</span>
+                      {s.finds.length ? (
+                        s.finds.map((x) => (
+                          <button type="button" class="ritual__find" data-quickview={x.id} aria-haspopup="dialog">
+                            <img src={img(x.image)} alt="" />
+                            <span>{x.brand}</span>
+                          </button>
+                        ))
+                      ) : (
+                        <span class="ritual__soon">{s.noun} soon</span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {/* 4 · Shop by Concern */}
+            {idea.id === 'concern' && (
+              <div class="mm concern">
+                <div class="concern__list">
+                  {concernList.map((c) => (
+                    <div class="concern__row">
+                      <span class="concern__name">{c.name}</span>
+                      <span class="concern__finds">
+                        {c.finds.map((x) => (
+                          <button type="button" data-quickview={x.id} aria-haspopup="dialog" title={x.name}>
+                            <img src={img(x.image)} alt="" />
+                            <span>{x.brand}</span>
+                          </button>
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+                  <p class="concern__fine">Concerns are taken from each product’s own listing.</p>
+                </div>
+                <a class="concern__quiz" href={withBase('/skin-quiz/')}>
+                  <span class="mm__eyebrow">Not sure where to start?</span>
+                  <span class="concern__q">Take the 4-question skin quiz</span>
+                  <span class="concern__sub">Get a morning and evening routine from the finds on this site.</span>
+                  <span class="concern__go">Start the quiz →</span>
+                </a>
+              </div>
+            )}
+
+            {/* 5 · The Contents Page */}
+            {idea.id === 'editorial' && (
+              <div class="mm editorial">
+                <div class="editorial__toc">
+                  <p class="editorial__vol">
+                    <span>Vol.</span> 01
+                  </p>
+                  <p class="mm__eyebrow">In this issue</p>
+                  <ol role="list">
+                    {cols.map((c, i) => (
+                      <li>
+                        <a href={href(c.slug)}>
+                          <span class="editorial__pg">p. {String(i * 4 + 4).padStart(2, '0')}</span>
+                          <span class="editorial__name">{c.name}</span>
+                          <span class="editorial__lead" />
+                          <span class="editorial__ct">{c.items.length ? `${c.items.length} ${c.items.length === 1 ? 'find' : 'finds'}` : 'Next issue'}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <figure class="editorial__photo">
+                  <img src={img('/images/belora/spotlight/teashell-single-jar.webp')} alt="" />
+                  <figcaption>
+                    <span>Cover story</span>
+                    {short(spotlight)}
+                  </figcaption>
+                </figure>
+              </div>
+            )}
+
+            {/* 6 · Hover Preview */}
+            {idea.id === 'split' && (
+              <div class="mm split" data-split>
+                <ul class="split__tabs" role="list">
+                  {cols.map((c, i) => (
+                    <li>
+                      <a href={href(c.slug)} data-split-tab={c.slug} aria-current={i === 0 ? 'true' : undefined}>
+                        <span>{c.name}</span>
+                        <small>{c.items.length || 'Soon'}</small>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <div class="split__panes">
+                  {cols.map((c, i) => (
+                    <div class="split__pane" data-split-pane={c.slug} hidden={i > 0}>
+                      <p class="split__intro">{c.intro}</p>
+                      {c.items.length ? (
+                        <ul class="split__grid" role="list">
+                          {c.items.slice(0, 4).map((x) => (
+                            <li>
+                              <button type="button" data-quickview={x.id} aria-haspopup="dialog">
+                                <span class="split__img"><img src={img(x.image)} alt="" /></span>
+                                <span class="split__brand">{x.brand}</span>
+                                <span class="split__name">{short(x)}</span>
+                                <span class="mm__price">{php(x.pricePhp)}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <div class="split__soon">
+                          <img src={img('/images/belora/illustrations/sampaguita-pencil-transparent.webp')} alt="" />
+                          <p>{c.soon ?? 'Coming soon.'}</p>
+                        </div>
+                      )}
+                      <a class="mm__all" href={href(c.slug)}>See all {c.name.toLowerCase()} →</a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 7 · Shop by Price */}
+            {idea.id === 'price' && (
+              <div class="mm price">
+                {deal && (
+                  <button class="price__deal" type="button" data-quickview={deal.id} aria-haspopup="dialog">
+                    <img src={img(deal.image)} alt="" />
+                    <span class="price__badge">{deal.badge}</span>
+                    <span class="price__dealname">{short(deal)}</span>
+                    <span class="mm__price">{deal.brand} · {php(deal.pricePhp)}</span>
+                  </button>
+                )}
+                <div class="price__bands">
+                  {bands.map((b) => (
+                    <div class="price__band">
+                      <p class="price__name">{b.name}</p>
+                      <p class="price__note">{b.note} · {b.finds.length}</p>
+                      <ul role="list">
+                        {b.finds.slice(0, 4).map((x) => (
+                          <li>
+                            <button type="button" data-quickview={x.id} aria-haspopup="dialog">
+                              <img src={img(x.image)} alt="" />
+                              <span>{short(x)}</span>
+                              <b>{php(x.pricePhp)}</b>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 8 · Shop by Texture */}
+            {idea.id === 'texture' && (
+              <div class="mm texture">
+                {textures.map((t) => (
+                  <div class="texture__tile">
+                    <span class:list={['texture__swatch', t.cutout && 'is-cutout']}>
+                      <img src={img(t.image)} alt="" />
+                    </span>
+                    <span class="texture__name">{t.name}</span>
+                    <span class="texture__finds">
+                      {t.finds.map((x) => (
+                        <button type="button" data-quickview={x.id} aria-haspopup="dialog">{short(x)}</button>
+                      ))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 9 · The Big Index */}
+            {idea.id === 'index' && (
+              <div class="mm index" data-index>
+                <ol class="index__list" role="list">
+                  {cols.map((c, i) => (
+                    <li>
+                      <a href={href(c.slug)} data-index-img={img(c.items[0]?.image ?? '/images/belora/illustrations/sampaguita-pencil-transparent.webp')}>
+                        <span class="index__n">{String(i + 1).padStart(2, '0')}</span>
+                        <span class="index__name">{c.name}</span>
+                        <span class="index__ct">{c.items.length ? `(${c.items.length})` : 'soon'}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+                <img class="index__float" data-index-float alt="" hidden />
+              </div>
+            )}
+
+            {/* 10 · The Bento Box */}
+            {idea.id === 'bento' && (
+              <div class="mm bento">
+                {live.map((c, i) => (
+                  <a class:list={['bento__tile', i === 0 && 'bento__tile--big']} href={href(c.slug)}>
+                    <span class="bento__art">
+                      {c.items.slice(0, i === 0 ? 3 : 2).map((x) => <img src={img(x.image)} alt="" />)}
+                    </span>
+                    <span class="bento__name">{c.name}</span>
+                    <span class="bento__ct">{c.items.length} {c.items.length === 1 ? 'find' : 'finds'}</span>
+                  </a>
+                ))}
+                <a class="bento__tile bento__tile--quiz" href={withBase('/skin-quiz/')}>
+                  <span class="mm__eyebrow">4 questions</span>
+                  <span class="bento__name">Find your ritual</span>
+                  <span class="bento__ct">Take the skin quiz →</span>
+                </a>
+                {deal && (
+                  <button class="bento__tile bento__tile--deal" type="button" data-quickview={deal.id} aria-haspopup="dialog">
+                    <span class="price__badge">{deal.badge}</span>
+                    <span class="bento__name">{deal.brand}</span>
+                    <span class="bento__ct">{php(deal.pricePhp)} for two</span>
+                  </button>
+                )}
+                {soon.map((c) => (
+                  <a class="bento__tile bento__tile--soon" href={href(c.slug)}>
+                    <img src={img('/images/belora/illustrations/sampaguita-pencil-transparent.webp')} alt="" />
+                    <span class="bento__name">{c.name}</span>
+                    <span class="bento__ct">Coming soon</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      ))
+    }
+
+    <footer class="lab__foot">
+      <p>Pick one (or mix two, e.g. the Hover Preview with the quiz card) and I’ll build it into the real header with keyboard and mobile support.</p>
+      <Pill href={withBase('/collections/')} label="See the collection pages" variant="secondary" size="sm" />
+    </footer>
+  </div>
+  <QuickView />
+</Base>
+
+<script>
+  // 6 · Hover preview: hover/focus a collection to swap the right-hand pane.
+  document.querySelectorAll<HTMLElement>('[data-split]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-split-tab]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-split-pane]')];
+    const select = (slug: string) => {
+      tabs.forEach((t) => (t.dataset.splitTab === slug ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current')));
+      panes.forEach((p) => (p.hidden = p.dataset.splitPane !== slug));
+    };
+    tabs.forEach((t) => {
+      t.addEventListener('mouseenter', () => select(t.dataset.splitTab!));
+      t.addEventListener('focus', () => select(t.dataset.splitTab!));
+    });
+  });
+
+  // 9 · Big index: a product photo follows the cursor over each name.
+  document.querySelectorAll<HTMLElement>('[data-index]').forEach((root) => {
+    const float = root.querySelector<HTMLImageElement>('[data-index-float]')!;
+    if (!matchMedia('(hover: hover)').matches) return;
+    root.querySelectorAll<HTMLAnchorElement>('[data-index-img]').forEach((a) => {
+      a.addEventListener('mouseenter', () => {
+        float.src = a.dataset.indexImg!;
+        float.hidden = false;
+      });
+      a.addEventListener('mouseleave', () => (float.hidden = true));
+    });
+    root.addEventListener('mousemove', (e) => {
+      const r = root.getBoundingClientRect();
+      float.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px) translate(-50%, -50%) rotate(-4deg)`;
+    });
+  });
+</script>
+
+<style>
+  .lab {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 56px var(--gutter) 120px;
+  }
+  .lab__kicker {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .lab__head h1 {
+    margin: 10px 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.05;
+  }
+  .lab__head > p:not(.lab__kicker) {
+    max-width: 68ch;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    border-color: var(--color-ink);
+  }
+  .toc span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-panel);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+
+  /* ---------- idea frame ---------- */
+  .idea {
+    margin-top: 72px;
+    scroll-margin-top: 24px;
+  }
+  .idea__meta {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .idea__n {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--color-muted);
+  }
+  .idea__kind {
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .idea h2 {
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: var(--display-tracking);
+  }
+  .idea__note {
+    max-width: 70ch;
+    line-height: 1.55;
+  }
+  .idea__mobile {
+    margin-top: 6px;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .idea__mobile b {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 22px;
+    background:
+      linear-gradient(to bottom, transparent 520px, var(--color-panel) 520px),
+      repeating-linear-gradient(135deg, var(--color-panel) 0 2px, #fff 2px 14px);
+    padding-bottom: 28px;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-sm);
+  }
+  .bar__links {
+    display: flex;
+    gap: 22px;
+  }
+  .bar__open {
+    position: relative;
+    font-weight: 600;
+  }
+  .bar__open::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 14px;
+    bottom: -18px;
+    height: 2px;
+    background: var(--color-ink);
+  }
+  .bar__open i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 4px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(1px) rotate(225deg);
+  }
+  .bar__logo {
+    font-family: 'Allura', 'Snell Roundhand', cursive;
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .bar__logo em {
+    font-style: normal;
+    color: var(--color-gold);
+  }
+  .bar__cta {
+    justify-self: end;
+    padding: 7px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+  }
+
+  /* ---------- shared menu bits ---------- */
+  .mm {
+    margin: 0 18px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 24px 48px -28px rgb(28 29 26 / 0.28);
+  }
+  .mm a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .mm button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mm ol,
+  .mm ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mm img {
+    display: block;
+    object-fit: contain;
+  }
+  .mm__h {
+    display: block;
+    margin-bottom: 12px;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .mm__eyebrow {
+    display: block;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .mm__all {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .mm__all:hover,
+  .mm li a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .mm__soon,
+  .mm__price {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* 1 · classic */
+  .classic {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 32px;
+  }
+  .classic__cols {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 24px;
+  }
+  .classic__col + .classic__col {
+    padding-left: 24px;
+    border-left: 1px solid var(--color-border);
+  }
+  .classic__col ul {
+    display: grid;
+    gap: 9px;
+    padding: 0;
+    font-size: var(--text-sm);
+  }
+  .classic__feature {
+    display: grid;
+    gap: 6px;
+  }
+  .classic__img {
+    display: block;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--color-panel);
+  }
+  .classic__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms ease;
+  }
+  .classic__feature:hover img {
+    transform: scale(1.04);
+  }
+  .classic__name {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* 2 · shelf */
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+  .shelf__tile {
+    display: grid;
+    gap: 2px;
+    padding: 14px 14px 16px;
+    border-radius: 16px;
+    background: var(--color-panel);
+    transition: background-color 200ms ease;
+  }
+  .shelf__tile:hover {
+    background: var(--color-panel-strong);
+  }
+  .shelf__art {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 150px;
+    margin-bottom: 12px;
+  }
+  .shelf__art img {
+    width: 42%;
+    height: 100%;
+    margin: 0 -4%;
+    transition: transform 300ms ease;
+  }
+  .shelf__tile:hover .shelf__art img:nth-child(1) {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  .shelf__tile:hover .shelf__art img:nth-child(3) {
+    transform: translateX(6px) rotate(4deg);
+  }
+  .shelf__tile:hover .shelf__art img:nth-child(2) {
+    transform: translateY(-6px);
+  }
+  .shelf__art .shelf__flower {
+    width: 80%;
+    opacity: 0.8;
+  }
+  .is-soon {
+    background: #f4f1ec;
+  }
+  .shelf__name {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--display-tracking);
+  }
+  .shelf__count {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* 3 · ritual */
+  .ritual__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 26px;
+  }
+  .ritual__head .mm__all {
+    margin: 0;
+  }
+  .ritual__line {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    padding: 0;
+  }
+  .ritual__line::before {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: 7%;
+    right: 7%;
+    height: 1px;
+    background: var(--color-border);
+  }
+  .ritual__step {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 4px;
+    text-align: center;
+  }
+  .ritual__dot {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .is-empty .ritual__dot {
+    background: #fff;
+    color: var(--color-muted);
+    border: 1px dashed var(--color-sage);
+  }
+  .ritual__label {
+    font-weight: 600;
+  }
+  .ritual__when {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+  .ritual__find {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 6px;
+    border-radius: 14px !important;
+    background: var(--color-panel) !important;
+    font-size: var(--text-xs) !important;
+    text-align: center !important;
+    transition: transform 200ms ease;
+  }
+  .ritual__find:hover {
+    transform: translateY(-3px);
+  }
+  .ritual__find img {
+    height: 84px;
+    width: 100%;
+  }
+  .ritual__soon {
+    margin-top: 10px;
+    padding: 10px 6px;
+    width: 100%;
+    border: 1px dashed var(--color-border);
+    border-radius: 14px;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+
+  /* 4 · concern */
+  .concern {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 28px;
+  }
+  .concern__row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .concern__name {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .concern__finds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .concern__finds button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    border: 1px solid var(--color-border) !important;
+    border-radius: var(--radius-pill) !important;
+    font-size: var(--text-sm) !important;
+  }
+  .concern__finds button:hover {
+    border-color: var(--color-ink) !important;
+  }
+  .concern__finds img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--color-panel);
+    padding: 3px;
+  }
+  .concern__fine {
+    margin-top: 12px;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .concern__quiz {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    border-radius: 18px;
+    background: var(--color-ink);
+    color: #fff !important;
+  }
+  .concern__quiz .mm__eyebrow {
+    color: rgb(255 255 255 / 0.75);
+  }
+  .concern__q {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1.1;
+    font-weight: 600;
+  }
+  .concern__sub {
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / 0.8);
+    line-height: 1.5;
+  }
+  .concern__go {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 9px 16px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  /* 5 · editorial */
+  .editorial {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 36px;
+    background: #fbfaf7;
+  }
+  .editorial__vol {
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-size: 5rem;
+    font-weight: 200;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .editorial__vol span {
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    vertical-align: top;
+  }
+  .editorial ol {
+    margin-top: 14px;
+    padding: 0;
+  }
+  .editorial li a {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .editorial li a:hover .editorial__name {
+    font-style: italic;
+  }
+  .editorial__pg {
+    width: 44px;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .editorial__name {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: var(--display-tracking);
+  }
+  .editorial__lead {
+    flex: 1;
+    border-bottom: 1px dotted var(--color-sage);
+    transform: translateY(-6px);
+  }
+  .editorial__ct {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .editorial__photo {
+    position: relative;
+    margin: 0;
+    background: var(--color-panel);
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .editorial__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .editorial__photo figcaption {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    right: 16px;
+    padding: 12px 14px;
+    background: rgb(255 255 255 / 0.92);
+    border-radius: 4px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .editorial__photo figcaption span {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* 6 · split */
+  .split {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 28px;
+  }
+  .split__tabs {
+    padding: 0;
+    border-right: 1px solid var(--color-border);
+  }
+  .split__tabs a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-right: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-weight: 500;
+    transition: background-color 160ms ease, padding 200ms ease;
+  }
+  .split__tabs a[aria-current] {
+    background: var(--color-panel);
+    padding-left: 20px;
+    font-weight: 600;
+  }
+  .split__tabs small {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .split__pane {
+    animation: pane-in 260ms ease both;
+  }
+  @keyframes pane-in {
+    from {
+      opacity: 0;
+      transform: translateX(10px);
+    }
+  }
+  .split__intro {
+    margin-bottom: 14px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .split__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 0;
+  }
+  .split__grid button {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+  }
+  .split__img {
+    display: block;
+    aspect-ratio: 1;
+    margin-bottom: 8px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--color-panel);
+  }
+  .split__img img {
+    width: 100%;
+    height: 100%;
+    transition: transform 300ms ease;
+  }
+  .split__grid button:hover img {
+    transform: scale(1.06);
+  }
+  .split__brand {
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .split__name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .split__soon {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    border-radius: 14px;
+    background: #f4f1ec;
+  }
+  .split__soon img {
+    width: 120px;
+  }
+
+  /* 7 · price */
+  .price {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 28px;
+  }
+  .price__deal {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+  }
+  .price__deal img {
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 28px;
+    background: var(--color-panel);
+    border-radius: 16px;
+    margin-bottom: 8px;
+  }
+  .price__badge {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .price__deal .price__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+  }
+  .price__dealname {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .price__bands {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .price__name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .price__note {
+    margin-bottom: 12px;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .price__band ul {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+  }
+  .price__band button {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 8px 6px 6px;
+    border-radius: 12px !important;
+    font-size: var(--text-sm) !important;
+    transition: background-color 160ms ease;
+  }
+  .price__band button:hover {
+    background: var(--color-panel) !important;
+  }
+  .price__band img {
+    width: 44px;
+    height: 44px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--color-panel);
+  }
+  .price__band span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* 8 · texture */
+  .texture {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .texture__tile {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .texture__swatch {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-panel);
+    transition: border-radius 400ms ease;
+  }
+  .texture__tile:hover .texture__swatch {
+    border-radius: 24px;
+  }
+  .texture__swatch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover !important;
+    transition: transform 600ms ease;
+  }
+  .texture__swatch.is-cutout img {
+    object-fit: contain !important;
+    padding: 18%;
+  }
+  .texture__tile:hover .texture__swatch img {
+    transform: scale(1.08) rotate(3deg);
+  }
+  .texture__name {
+    margin-top: 6px;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .texture__finds {
+    display: grid;
+    gap: 4px;
+    text-align: center;
+  }
+  .texture__finds button {
+    font-size: var(--text-sm) !important;
+    color: var(--color-muted) !important;
+    text-align: center !important;
+  }
+  .texture__finds button:hover {
+    color: var(--color-ink) !important;
+    text-decoration: underline;
+  }
+
+  /* 9 · big index */
+  .index {
+    position: relative;
+    padding: 12px 28px;
+    cursor: default;
+  }
+  .index__list {
+    padding: 0;
+  }
+  .index__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--color-border);
+    transition: color 200ms ease, padding 300ms ease;
+  }
+  .index__list li:last-child a {
+    border-bottom: 0;
+  }
+  .index__n {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+  }
+  .index__name {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .index__ct {
+    margin-left: auto;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .index__list:hover a {
+    color: #c9cac4;
+  }
+  .index__list a:hover {
+    text-decoration: none;
+    color: var(--color-ink);
+    padding-left: 18px;
+  }
+  .index__float[hidden] {
+    display: none;
+  }
+  .index__float {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 160px;
+    height: 200px;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgb(246 246 244 / 0.94);
+    box-shadow: 0 18px 40px -18px rgb(28 29 26 / 0.4);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 10 · bento */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 150px;
+    gap: 12px;
+  }
+  .bento__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 16px !important;
+    overflow: hidden;
+    border-radius: 18px !important;
+    background: var(--color-panel) !important;
+    transition: transform 220ms ease;
+  }
+  .bento__tile:hover {
+    transform: translateY(-3px);
+  }
+  .bento__tile--big {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .bento__art {
+    position: absolute;
+    inset: 10px 12px 62px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .bento__art img {
+    height: 100%;
+    max-width: 40%;
+  }
+  .bento__name {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--display-tracking);
+  }
+  .bento__tile--big .bento__name {
+    font-size: 1.75rem;
+  }
+  .bento__ct {
+    position: relative;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+  .bento__tile--quiz {
+    justify-content: space-between;
+    background: var(--color-ink) !important;
+    color: #fff !important;
+  }
+  .bento__tile--quiz .mm__eyebrow,
+  .bento__tile--quiz .bento__ct {
+    color: rgb(255 255 255 / 0.8);
+  }
+  .bento__tile--deal {
+    justify-content: space-between;
+    background: var(--color-accent-tint) !important;
+  }
+  .bento__tile--deal .bento__name,
+  .bento__tile--deal .bento__ct {
+    color: var(--color-accent-ink);
+  }
+  .bento__tile--deal,
+  .bento__tile--soon {
+    grid-column: span 2;
+  }
+  .bento__tile--deal .price__badge {
+    align-self: flex-start;
+    background: #fff;
+  }
+  .bento__tile--soon {
+    background: #f4f1ec !important;
+  }
+  .bento__tile--soon img {
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    width: 120px;
+    opacity: 0.85;
+  }
+
+  .lab__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 960px) {
+    .bar {
+      grid-template-columns: 1fr auto;
+    }
+    .bar__links span:not(.bar__open),
+    .bar__cta {
+      display: none;
+    }
+    .classic,
+    .concern,
+    .editorial,
+    .split,
+    .price {
+      grid-template-columns: 1fr;
+    }
+    .classic__cols,
+    .shelf,
+    .texture,
+    .bento {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .classic__col + .classic__col {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .ritual__line {
+      grid-template-columns: repeat(4, 1fr);
+      row-gap: 24px;
+    }
+    .ritual__line::before {
+      display: none;
+    }
+    .price__bands,
+    .split__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .split__tabs {
+      border-right: 0;
+    }
+    .concern__row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .mm {
+      margin: 0 8px;
+      padding: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mm *,
+    .mm *::before {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>

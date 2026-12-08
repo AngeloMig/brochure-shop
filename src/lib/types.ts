@@ -53,6 +53,10 @@ export interface Product {
   priceNote?: string | null;
   /** Key ingredients as named in the brochure copy or on the label. null = row hidden. */
   ingredients?: string[] | null;
+  /** What kind of product it is, e.g. "Serum & ampoule", "Lips". Groups finds inside a collection. */
+  type?: string;
+  /** Fragrance notes as the brand describes them (shown instead of ingredients). null = row hidden. */
+  scentNotes?: string[] | null;
   /** Skin concerns stated on the product label only, never inferred. null = row hidden. */
   goodFor?: string[] | null;
   /** Another find to suggest in the quick view, with a short reason. null = row hidden. */

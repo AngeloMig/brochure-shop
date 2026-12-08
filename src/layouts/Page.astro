@@ -1,0 +1,23 @@
+---
+/**
+ * Inner pages (disclosure, quiz, collections, 404): the site header and
+ * footer around a simple content area. Section links in the nav lead back
+ * to the home page (see navHref in src/lib/paths.ts).
+ */
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description, noindex } = Astro.props;
+---
+
+<Base title={title} description={description} noindex={noindex}>
+  <Header slot="header" />
+  <slot />
+  <Footer slot="footer" />
+</Base>

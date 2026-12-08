@@ -125,6 +125,10 @@ const classes = ['pill', `pill--${variant}`, `pill--${size}`, block && 'pill--bl
     display: flex;
     width: 100%;
   }
+  /* Light buttons get a gold edge around the dark hover fill */
+  a.pill:is(.pill--secondary, .pill--light):is(:hover, :focus-visible) {
+    border-color: var(--color-gold);
+  }
 
   .pill__fill {
     position: absolute;
@@ -148,6 +152,13 @@ const classes = ['pill', `pill--${variant}`, `pill--${size}`, block && 'pill--bl
   .pill__arrow {
     flex: none;
     transition: transform 620ms var(--pill-ease);
+  }
+  /* Gold arrows on dark buttons (a lighter gold once the hover fill is in) */
+  .pill--primary .pill__arrow {
+    color: var(--color-gold);
+  }
+  a.pill--primary:is(:hover, :focus-visible) .pill__arrow {
+    color: #d9bf8c;
   }
   .pill__arrow--lead {
     position: absolute;

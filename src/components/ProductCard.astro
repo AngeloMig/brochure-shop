@@ -145,6 +145,20 @@ const sizes =
     border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     transform: translateZ(0);
   }
+  /* A fine gold line traces the photo on hover */
+  .card__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px transparent;
+    pointer-events: none;
+    transition: box-shadow 360ms var(--ease-out);
+  }
+  .card:hover .card__media::after {
+    box-shadow: inset 0 0 0 1px rgb(168 131 71 / 0.55);
+  }
   .card__media :global(.card__img) {
     background: var(--color-panel);
   }

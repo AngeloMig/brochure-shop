@@ -143,6 +143,16 @@ import ProductCard from './ProductCard.astro';
     border-color: var(--color-ink);
     color: var(--color-on-dark);
   }
+  .chip[aria-pressed='true']::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    vertical-align: 0.1em;
+    background: var(--color-gold);
+  }
 
   .meta {
     display: flex;

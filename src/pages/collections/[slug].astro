@@ -1,0 +1,272 @@
+---
+/**
+ * One collection: its finds in the usual card grid, with type chips
+ * (e.g. Serum & ampoule · Moisturizer) and the shared quick view.
+ * Empty collections show a "coming soon" panel instead of a grid.
+ */
+import Page from '../../layouts/Page.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import QuickView from '../../components/QuickView.astro';
+import Pill from '../../components/Pill.astro';
+import { collections, productsIn, typesIn, type Collection } from '../../data/collections';
+import { site } from '../../config/site';
+import { withBase } from '../../lib/paths';
+
+export function getStaticPaths() {
+  return collections.map((c) => ({ params: { slug: c.slug }, props: { collection: c } }));
+}
+
+const { collection } = Astro.props as { collection: Collection };
+const items = productsIn(collection);
+const types = typesIn(collection);
+const others = collections.filter((c) => c.slug !== collection.slug);
+---
+
+<Page
+  title={`${collection.name} — ${site.brandName}`}
+  description={`${collection.name} finds from ${site.brandName}: ${collection.intro}`}
+>
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={withBase('/collections/')}>Collections</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{collection.name}</span>
+    </nav>
+
+    <PageHead eyebrow={`${site.brandName} · Collection`} title={collection.name} intro={collection.intro}>
+      {items.length > 0 && <p class="count" data-count>{items.length} {items.length === 1 ? 'find' : 'finds'}</p>}
+    </PageHead>
+
+    {
+      items.length > 0 ? (
+        <>
+          {types.length > 1 && (
+            <div class="chips" role="group" aria-label="Filter by type">
+              <button class="chip" type="button" aria-pressed="true" data-type="">
+                All
+              </button>
+              {types.map((t) => (
+                <button class="chip" type="button" aria-pressed="false" data-type={t}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+          <ul class="grid" role="list" data-grid>
+            {items.map((product) => (
+              <li data-type={product.type ?? ''}>
+                <ProductCard product={product} />
+              </li>
+            ))}
+          </ul>
+          <p class="notice">
+            <span>{site.pricingNotice}</span>
+            <span>{site.disclosure}</span>
+          </p>
+        </>
+      ) : (
+        <section class="soon" aria-label="Coming soon">
+          <img src={withBase(site.about.image)} alt="" width="640" height="640" />
+          <div>
+            <p class="soon__kicker">Coming soon</p>
+            <p class="soon__text">{collection.soon ?? 'New finds are on their way.'}</p>
+            <Pill href={site.tiktokProfileUrl} kind="external" label={`Follow @${site.tiktokHandle}`} />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="more" aria-labelledby="more-title">
+      <h2 id="more-title" class="more__title">More collections</h2>
+      <ul role="list" class="more__list">
+        {
+          others.map((c) => (
+            <li>
+              <a href={withBase(`/collections/${c.slug}/`)}>
+                <span>{c.name}</span>
+                <span class="more__count">{productsIn(c).length || 'Soon'}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+  <QuickView />
+</Page>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    padding-top: 24px;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  .crumbs a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  .crumbs [aria-current] {
+    color: var(--color-ink);
+  }
+  .count {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .chip {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    transition:
+      background-color var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease;
+  }
+  .chip:hover {
+    border-color: var(--color-ink);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+  }
+  .chip[aria-pressed='true']::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    vertical-align: 0.1em;
+    background: var(--color-gold);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-cards);
+  }
+  .grid > li[hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1200px) {
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .notice {
+    display: grid;
+    gap: 2px;
+    max-width: 72ch;
+    margin-top: 28px;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  .soon {
+    display: grid;
+    grid-template-columns: minmax(120px, 200px) 1fr;
+    align-items: center;
+    gap: clamp(20px, 4vw, 48px);
+    padding: clamp(28px, 5vw, 56px);
+    border-radius: var(--radius-block);
+    background: #f4f1ec;
+  }
+  .soon img {
+    width: 100%;
+    height: auto;
+  }
+  .soon__kicker {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .soon__text {
+    max-width: 44ch;
+    margin: 8px 0 20px;
+    font-size: var(--text-lg);
+    line-height: 1.45;
+  }
+  .more {
+    padding-block: clamp(56px, 8vw, 104px) var(--section-space);
+  }
+  .more__title {
+    margin-bottom: 14px;
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .more__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .more__list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 8px 0 18px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .more__list a:hover {
+    border-color: var(--color-ink);
+  }
+  .more__count {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--radius-pill);
+    background: var(--color-panel);
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+  @media (max-width: 600px) {
+    .soon {
+      grid-template-columns: 1fr;
+    }
+    .soon img {
+      width: 140px;
+    }
+  }
+</style>
+
+<script>
+  // Type chips: show only finds of the chosen type.
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-type].chip');
+  const items = document.querySelectorAll<HTMLElement>('[data-grid] > li');
+  const count = document.querySelector('[data-count]');
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const t = chip.dataset.type ?? '';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      let shown = 0;
+      items.forEach((li) => {
+        const on = !t || li.dataset.type === t;
+        li.hidden = !on;
+        if (on) shown++;
+      });
+      if (count) count.textContent = `${shown} ${shown === 1 ? 'find' : 'finds'}`;
+    }),
+  );
+</script>

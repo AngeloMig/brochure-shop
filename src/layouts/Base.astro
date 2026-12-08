@@ -10,8 +10,10 @@ interface Props {
   /** Keep preview/test pages out of search results. */
   noindex?: boolean;
   title?: string;
+  /** Search/share description; defaults to the site description. */
+  description?: string;
 }
-const { noindex = false, title = site.title } = Astro.props;
+const { noindex = false, title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const { plausibleDomain } = site.analytics;
 const shareImage = new URL(withBase(site.shareImage), Astro.site);
@@ -24,20 +26,20 @@ const shareImage = new URL(withBase(site.shareImage), Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="description" content={site.description} />
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.brandName} />
-    <meta property="og:title" content={site.title} />
-    <meta property="og:description" content={site.description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={shareImage} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={site.title} />
-    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
 
     <link rel="preconnect" href="https://images.unsplash.com" />

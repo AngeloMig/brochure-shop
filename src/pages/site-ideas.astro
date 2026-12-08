@@ -1,0 +1,694 @@
+---
+/**
+ * Preview page: the suggested new sections and pages, mocked with real data.
+ * Visit /site-ideas. Not linked from the site and hidden from search.
+ * Product tiles open the real quick view, so the flow can be tried here.
+ */
+import Base from '../layouts/Base.astro';
+import QuickView from '../components/QuickView.astro';
+import Pill from '../components/Pill.astro';
+import { getProduct, products } from '../lib/catalog';
+import { site } from '../config/site';
+import { withBase } from '../lib/paths';
+
+const php = (n?: number | null) => (typeof n === 'number' ? `₱${n.toLocaleString('en-PH')}` : '');
+const p = (id: string) => getProduct(id)!;
+
+// Ritual order follows each product's own directions (whenToUse).
+const am = [
+  { id: 'cosrx-hydrogel-eye-patch', step: 'Eyes', why: 'After cleansing, 10–20 min' },
+  { id: 'skin1004-centella-ampoule', step: 'Treat', why: 'After toner' },
+  { id: 'teashell-brightening-cream', step: 'Moisturize', why: 'After serum' },
+  { id: 'barefaced-sunkissed-sunscreen', step: 'Protect', why: 'Before makeup' },
+  { id: 'dazzle-me-hydro-fix', step: 'Set', why: 'Lock in your makeup' },
+];
+const pm = [
+  { id: 'cosrx-hydrogel-eye-patch', step: 'Eyes', why: 'After cleansing, 10–20 min' },
+  { id: 'skin1004-centella-ampoule', step: 'Treat', why: 'After toner' },
+  { id: 'teashell-brightening-cream', step: 'Moisturize', why: 'After serum' },
+];
+
+const deals = [
+  p('organic-skin-collagen-peptide-duo'),
+  ...products
+    .filter((x) => typeof x.pricePhp === 'number' && x.pricePhp < 150)
+    .sort((a, b) => a.pricePhp! - b.pricePhp!),
+];
+
+const ideas = [
+  { id: 'videos', n: 1, kind: 'Must-have', title: 'Videos → one TikTok banner', note: 'Replaces the three “Video coming soon” placeholders until real video links exist.' },
+  { id: 'disclosure', n: 2, kind: 'Must-have', title: 'Disclosure & privacy page', note: 'A short page linked from the footer. Draft copy, based on what the site actually does today.' },
+  { id: 'notfound', n: 3, kind: 'Must-have', title: 'Branded 404 page', note: 'Shown for any broken or old link instead of Netlify’s plain error page.' },
+  { id: 'tech', n: 4, kind: 'Must-have', title: 'robots.txt, sitemap, remove previews', note: 'Behind the scenes, nothing to look at: the checklist below.' },
+  { id: 'ritual', n: 5, kind: 'Nice-to-have', title: '“The Ritual” AM / PM routine', note: 'Skincare steps in order, taken from each product’s directions. Tap a step to open its popup.' },
+  { id: 'deals', n: 6, kind: 'Nice-to-have', title: 'Deals & under ₱150', note: 'The Buy 1 Get 1 offer plus every find under ₱150, worked out from the catalog automatically.' },
+  { id: 'vol2', n: 7, kind: 'Nice-to-have', title: 'Vol. 02 teaser', note: 'A soft sign-off before the footer that brings visitors back.' },
+];
+---
+
+<Base noindex title="Site section ideas — BÉLORA">
+  <div class="lab">
+    <header class="lab__head">
+      <p class="lab__kicker">Preview · not part of the live site</p>
+      <h1>New sections & pages for BÉLORA</h1>
+      <p>Each idea is mocked up below with the real products and prices. Product tiles open the real popup.</p>
+      <nav class="toc" aria-label="Ideas">
+        {ideas.map((i) => <a href={`#${i.id}`}><span>{i.n}</span>{i.title}</a>)}
+      </nav>
+    </header>
+
+    {
+      ideas.map((i) => (
+        <section class="idea" id={i.id} aria-labelledby={`${i.id}-t`}>
+          <div class="idea__meta">
+            <span class="idea__n">{String(i.n).padStart(2, '0')}</span>
+            <h2 id={`${i.id}-t`}>
+              {i.title}
+              <span class:list={['kind', i.kind === 'Must-have' && 'kind--must']}>{i.kind}</span>
+            </h2>
+            <p>{i.note}</p>
+          </div>
+
+          {i.id === 'videos' && (
+            <div class="tt">
+              <div class="tt__text">
+                <p class="tt__kicker">Watch on TikTok</p>
+                <h3>
+                  See these finds in action with <span class="sig">bea</span>
+                </h3>
+                <p>Follow along on TikTok for new finds and the videos behind them.</p>
+                <Pill href={site.tiktokProfileUrl} kind="external" variant="light" label={`Follow @${site.tiktokHandle}`} />
+              </div>
+              <div class="tt__stack" aria-hidden="true">
+                {['jmcy-velvet-matte-lip-color', 'teashell-brightening-cream', 'fresh-sanrio-milk-marshmallow'].map((id) => (
+                  <span class="tt__phone">
+                    <img src={withBase(p(id).image)} alt="" />
+                    <span class="tt__play">▶</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {i.id === 'disclosure' && (
+            <div class="doc">
+              <p class="doc__kicker">BÉLORA · Disclosure & privacy</p>
+              <h3>How this site works</h3>
+              <h4>Affiliate links</h4>
+              <p>{site.disclosure}</p>
+              <h4>Prices</h4>
+              <p>{site.pricingNotice}</p>
+              <h4>Buying</h4>
+              <p>BÉLORA doesn’t sell anything. Orders, payment, shipping and returns are handled by TikTok Shop and the seller.</p>
+              <h4>Privacy</h4>
+              <p>
+                This site has no account, no forms and no tracking cookies. If visit counting is switched on, it uses
+                Plausible, which is cookie-free and doesn’t collect personal data. The logo font loads from Google Fonts.
+              </p>
+              <h4>Contact</h4>
+              <p>{site.contact.email}</p>
+              <p class="doc__draft">Draft copy: please review before it goes live.</p>
+            </div>
+          )}
+
+          {i.id === 'notfound' && (
+            <div class="nf">
+              <img class="nf__flower" src={withBase(site.about.image)} alt="" />
+              <p class="nf__code">404</p>
+              <h3>This find has wandered off</h3>
+              <p>The page may have moved, or the link may be old. Everything is still on the main page.</p>
+              <div class="nf__actions">
+                <Pill href={withBase('/#all-finds')} label="See all finds" />
+                <Pill href={withBase('/')} variant="secondary" label="Back home" />
+              </div>
+            </div>
+          )}
+
+          {i.id === 'tech' && (
+            <ul class="check" role="list">
+              <li><strong>robots.txt</strong> tells search engines what to index, and points to the sitemap.</li>
+              <li><strong>sitemap.xml</strong> lists the live pages so Google finds them quickly. Generated at build, no new packages.</li>
+              <li><strong>Remove the 8 preview pages</strong> from the build: /logo-fonts, /popup-ideas, /site-ideas, /logo-options, /footer-options and 3 older ones. They’re hidden from search but still reachable by link.</li>
+            </ul>
+          )}
+
+          {i.id === 'ritual' && (
+            <div class="ritual">
+              <div class="ritual__head">
+                <p class="ritual__kicker">The Ritual</p>
+                <h3>Your everyday routine, in order</h3>
+              </div>
+              <div class="ritual__cols">
+                {[
+                  { label: 'Morning', icon: '☀', list: am },
+                  { label: 'Evening', icon: '☾', list: pm },
+                ].map((col) => (
+                  <div class="ritual__col">
+                    <p class="ritual__time"><span aria-hidden="true">{col.icon}</span> {col.label}</p>
+                    <ol role="list">
+                      {col.list.map((s, k) => (
+                        <li>
+                          <button type="button" class="step" data-quickview={s.id}>
+                            <span class="step__n">{k + 1}</span>
+                            <img src={withBase(p(s.id).image)} alt="" />
+                            <span class="step__text">
+                              <span class="step__label">{s.step} · {s.why}</span>
+                              <span class="step__name">{p(s.id).name}</span>
+                            </span>
+                            <span class="step__price">{php(p(s.id).pricePhp)}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {i.id === 'deals' && (
+            <div class="deals">
+              <div class="deals__head">
+                <h3>Deals & under ₱150</h3>
+                <p>Small prices, big ritual.</p>
+              </div>
+              <ul class="deals__row" role="list">
+                {deals.map((d) => (
+                  <li>
+                    <button type="button" class="deal" data-quickview={d.id}>
+                      <span class="deal__img">
+                        <img src={withBase(d.image)} alt="" />
+                        {d.badge && <span class="deal__badge">{d.badge}</span>}
+                      </span>
+                      <span class="deal__name">{d.name}</span>
+                      <span class="deal__price">{php(d.pricePhp)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {i.id === 'vol2' && (
+            <div class="vol">
+              <img src={withBase(site.about.image)} alt="" />
+              <div>
+                <p class="vol__kicker">BÉLORA · Beauty Guide</p>
+                <h3>Vol. 02 is on its way</h3>
+                <p>More finds are coming. Follow on TikTok to see them first.</p>
+                <Pill href={site.tiktokProfileUrl} kind="external" label={`Follow @${site.tiktokHandle}`} />
+              </div>
+            </div>
+          )}
+        </section>
+      ))
+    }
+  </div>
+  <QuickView />
+</Base>
+
+<style>
+  .lab {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px var(--gutter) 120px;
+  }
+  .lab__kicker {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .lab__head h1 {
+    margin: 10px 0 12px;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.05;
+  }
+  .lab__head > p:not(.lab__kicker) {
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .toc a:hover {
+    border-color: var(--color-ink);
+  }
+  .toc span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--color-panel);
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .idea {
+    margin-top: 72px;
+    scroll-margin-top: 24px;
+  }
+  .idea__meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    margin-bottom: 20px;
+  }
+  .idea__n {
+    grid-row: span 2;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .idea h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+  .idea__meta p {
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .kind {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-panel);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+  .kind--must {
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+  }
+  .sig {
+    font-family: 'Allura', cursive;
+    font-size: 1.5em;
+    font-weight: 400;
+    color: var(--color-gold);
+  }
+
+  /* 1 · TikTok banner */
+  .tt {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 32px;
+    padding: clamp(28px, 5vw, 56px);
+    border-radius: var(--radius-block);
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+    overflow: hidden;
+  }
+  .tt__kicker,
+  .ritual__kicker,
+  .vol__kicker,
+  .doc__kicker {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .tt h3 {
+    margin: 10px 0 12px;
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .tt h3 .sig {
+    color: #d4bb8f;
+  }
+  .tt p:not(.tt__kicker) {
+    max-width: 40ch;
+    margin-bottom: 24px;
+    color: var(--color-on-dark);
+    opacity: 0.75;
+    line-height: 1.6;
+  }
+  .tt__stack {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  .tt__phone {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 30%;
+    aspect-ratio: 9 / 16;
+    border-radius: 18px;
+    background: #3a3c37;
+    overflow: hidden;
+  }
+  .tt__phone:nth-child(2) {
+    translate: 0 -18px;
+  }
+  .tt__phone img {
+    width: 80%;
+    height: auto;
+  }
+  .tt__play {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    color: var(--color-ink);
+    font-size: 0.625rem;
+  }
+
+  /* 2 · Disclosure page */
+  .doc {
+    max-width: 680px;
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-block);
+  }
+  .doc__kicker {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .doc h3 {
+    margin: 8px 0 8px;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .doc h4 {
+    margin-top: 22px;
+    font-size: var(--text-base);
+    font-weight: 600;
+  }
+  .doc p {
+    margin-top: 6px;
+    color: var(--color-muted);
+    line-height: 1.65;
+  }
+  .doc__draft {
+    margin-top: 28px !important;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fbf0de;
+    color: #7a5310 !important;
+    font-size: var(--text-sm);
+  }
+
+  /* 3 · 404 */
+  .nf {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 72px 24px;
+    border-radius: var(--radius-block);
+    background: #f4f1ec;
+    text-align: center;
+    overflow: hidden;
+  }
+  .nf__flower {
+    position: absolute;
+    top: -20px;
+    right: -30px;
+    width: 260px;
+    opacity: 0.6;
+  }
+  .nf__code {
+    font-size: 4.5rem;
+    font-weight: 200;
+    letter-spacing: 0.08em;
+    line-height: 1;
+  }
+  .nf h3 {
+    margin-top: 8px;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .nf p {
+    max-width: 44ch;
+    margin-top: 8px;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  /* 4 · checklist */
+  .check {
+    display: grid;
+    gap: 10px;
+    max-width: 760px;
+  }
+  .check li {
+    position: relative;
+    padding: 16px 18px 16px 48px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+  .check li::before {
+    content: '✓';
+    position: absolute;
+    top: 15px;
+    left: 18px;
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .check strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* 5 · Ritual */
+  .ritual {
+    padding: clamp(24px, 4vw, 48px);
+    border-radius: var(--radius-block);
+    background: var(--color-panel);
+  }
+  .ritual__kicker {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .ritual__head h3 {
+    margin-top: 8px;
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .ritual__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 28px;
+  }
+  .ritual__col {
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--color-bg);
+  }
+  .ritual__time {
+    margin-bottom: 12px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ritual__col ol,
+  .deals__row {
+    list-style: none;
+  }
+  .ritual__col ol {
+    display: grid;
+    gap: 4px;
+    padding: 0;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 24px 52px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 10px 8px 4px;
+    border-radius: 14px;
+    text-align: left;
+    transition: background-color var(--dur-fast) ease;
+  }
+  .step:hover {
+    background: var(--color-panel);
+  }
+  .step__n {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--color-ink);
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    font-weight: 600;
+  }
+  .step img {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--color-panel);
+    object-fit: contain;
+  }
+  .step__text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .step__label {
+    color: var(--color-muted);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+  .step__name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .step__price {
+    font-size: var(--text-sm);
+  }
+
+  /* 6 · Deals */
+  .deals__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .deals__head h3 {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .deals__head p {
+    color: var(--color-muted);
+  }
+  .deals__row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+  }
+  .deal {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    text-align: left;
+  }
+  .deal__img {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 18px;
+    background: var(--color-panel);
+    overflow: hidden;
+  }
+  .deal__img img {
+    width: 78%;
+    height: 78%;
+    object-fit: contain;
+    transition: scale var(--dur) var(--ease-out);
+  }
+  .deal:hover .deal__img img {
+    scale: 1.05;
+  }
+  .deal__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+  .deal__name {
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+  .deal__price {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  /* 7 · Vol. 02 */
+  .vol {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: center;
+    gap: 32px;
+    padding: clamp(24px, 4vw, 48px);
+    border-radius: var(--radius-block);
+    background: #f4f1ec;
+  }
+  .vol img {
+    width: 100%;
+  }
+  .vol__kicker {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .vol h3 {
+    margin: 8px 0 8px;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .vol p:not(.vol__kicker) {
+    margin-bottom: 20px;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .tt,
+    .ritual__cols,
+    .vol {
+      grid-template-columns: 1fr;
+    }
+    .deals__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .vol img {
+      width: 160px;
+    }
+  }
+</style>

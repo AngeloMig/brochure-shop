@@ -7,9 +7,16 @@
 import { site } from '../config/site';
 import { isUsableUrl, external, contactRows } from '../lib/links';
 import Wordmark from './Wordmark.astro';
+import CollectionsMenu from './CollectionsMenu.astro';
+import { isHome, navHref, withBase } from '../lib/paths';
+
+const path = Astro.url.pathname;
 
 const hasProfile = isUsableUrl(site.tiktokProfileUrl);
 const contacts = contactRows(site.contact).filter((c) => c.href);
+/** The nav item that opens the Collections mega menu instead of linking. */
+const MEGA_HREF = '/collections/';
+const inCollections = path.startsWith(withBase(MEGA_HREF));
 ---
 
 <header class="site-header" data-header>
@@ -17,9 +24,28 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     <nav class="site-header__nav" aria-label="Main">
       <ul role="list">
         {
-          site.nav.map((item) => (
+          site.nav.map((item) => item.href === MEGA_HREF ? (
+            <li class="has-mega">
+              <button
+                class="mega-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="mega-collections"
+                data-current={inCollections ? '' : undefined}
+              >
+                <span class="roll">
+                  <span class="roll__text" data-text={item.label}>
+                    {item.label}
+                  </span>
+                </span>
+                <svg class="mega-trigger__caret" viewBox="0 0 10 6" width="9" height="6" aria-hidden="true">
+                  <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </li>
+          ) : (
             <li>
-              <a href={item.href}>
+              <a href={navHref(item.href, path)} aria-current={withBase(item.href) === path ? 'page' : undefined}>
                 <span class="roll">
                   <span class="roll__text" data-text={item.label}>
                     {item.label}
@@ -33,7 +59,7 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     </nav>
 
     <div class="site-header__brand">
-      <Wordmark />
+      <Wordmark href={isHome(path) ? '#top' : withBase('/')} />
     </div>
 
     <div class="site-header__end">
@@ -70,14 +96,25 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     </div>
   </div>
 
+  <div class="mega-scrim" aria-hidden="true"></div>
+  <CollectionsMenu variant="desktop" />
+
   <div class="menu-scrim" hidden data-menu-scrim></div>
   <div class="mobile-menu" id="mobile-menu" hidden data-menu>
     <nav aria-label="Mobile">
       <ul role="list">
         {
-          site.nav.map((item, i) => (
+          site.nav.map((item, i) => item.href === MEGA_HREF ? (
             <li style={`--i:${i}`}>
-              <a class="display" href={item.href} data-menu-link>
+              <button class="display mini-toggle" type="button" aria-expanded="false" aria-controls="mobile-collections">
+                {item.label}
+                <span class="mini-toggle__icon" aria-hidden="true" />
+              </button>
+              <CollectionsMenu variant="mobile" />
+            </li>
+          ) : (
+            <li style={`--i:${i}`}>
+              <a class="display" href={navHref(item.href, path)} data-menu-link>
                 {item.label}
                 <svg viewBox="0 0 8 10" width="9" height="11" aria-hidden="true">
                   <path d="M0 0v10l8-5z" fill="currentColor" />
@@ -236,6 +273,46 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     align-items: center;
     min-height: 44px;
   }
+  /* Collections: a button that opens the mega menu (CollectionsMenu.astro) */
+  .mega-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  .mega-trigger__caret {
+    color: var(--color-gold);
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .mega-trigger[aria-expanded='true'] .mega-trigger__caret {
+    transform: rotate(180deg);
+  }
+  .mega-trigger[data-current] .roll {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 1px;
+  }
+  /* Soft dim behind the open mega menu (clicks pass through and close it) */
+  .mega-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: rgb(28 29 26 / 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 320ms ease;
+  }
+  .site-header[data-mega-open] .mega-scrim {
+    opacity: 1;
+  }
+  @media (max-width: 959px) {
+    .mega-scrim {
+      display: none;
+    }
+  }
+
   .site-header__end {
     display: flex;
     align-items: center;
@@ -260,7 +337,8 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     border-color: transparent;
   }
   a.follow:hover {
-    border-color: var(--color-ink);
+    border-color: var(--color-gold);
+    box-shadow: inset 0 0 0 0.5px var(--color-gold);
   }
   .follow--soon {
     color: var(--color-muted);
@@ -398,14 +476,45 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     box-shadow: 0 24px 48px -20px rgb(41 43 39 / 0.3);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
+    /* the page can't scroll while the menu is open, so the menu scrolls itself */
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .mobile-menu nav ul {
+  .mobile-menu nav > ul {
     padding: 4px 16px;
   }
-  .mobile-menu nav li + li {
+  .mobile-menu nav > ul > li + li {
     border-top: 1px solid var(--color-border);
   }
-  .mobile-menu a.display {
+  .mobile-menu .display {
+    width: 100%;
+  }
+  .mini-toggle__icon {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    color: var(--color-muted);
+  }
+  .mini-toggle__icon::before,
+  .mini-toggle__icon::after {
+    content: '';
+    position: absolute;
+    top: 6.25px;
+    left: 0;
+    width: 14px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 360ms var(--ease-out);
+  }
+  .mini-toggle__icon::after {
+    transform: rotate(90deg);
+  }
+  .mini-toggle[aria-expanded='true'] .mini-toggle__icon::after {
+    transform: rotate(0deg);
+  }
+  .mobile-menu .display {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -504,7 +613,7 @@ const contacts = contactRows(site.contact).filter((c) => c.href);
     .mobile-menu:not([hidden]) {
       animation: menu-in 420ms var(--ease-out);
     }
-    .mobile-menu:not([hidden]) nav li {
+    .mobile-menu:not([hidden]) nav > ul > li {
       animation: item-in 520ms var(--ease-out) both;
       animation-delay: calc(60ms + var(--i) * 45ms);
     }

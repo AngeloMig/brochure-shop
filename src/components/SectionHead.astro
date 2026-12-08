@@ -22,6 +22,16 @@ const { id, heading, text } = Astro.props;
     gap: 20px;
     margin-bottom: 40px;
   }
+  /* Short gold line above each section title, like a magazine */
+  .section-head h2::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 2px;
+    margin-bottom: 18px;
+    border-radius: 2px;
+    background: var(--color-gold);
+  }
   .section-head h2 {
     max-width: 14ch;
   }

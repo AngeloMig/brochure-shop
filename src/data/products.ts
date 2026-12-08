@@ -2,7 +2,7 @@ import type { Product } from '../lib/types';
 import catalog from '../../belora-assets/catalog.json';
 
 /** Category chips, in display order. Must match `category` in catalog.json. */
-export const categories = ['Makeup', 'Skincare', 'Personal Care', 'Fragrance'];
+export const categories = ['Makeup', 'Skincare', 'Body Care', 'Personal Care', 'Fragrance'];
 
 /**
  * BÉLORA — The Beauty Ritual, Vol. 01.
@@ -27,6 +27,7 @@ type Details = Omit<Product, 'id' | 'name' | 'category' | 'pricePhp' | 'image' |
 const details: Record<string, Details> = {
   'jmcy-solid-lip-gloss': {
     brand: 'JMCY',
+    type: 'Lips',
     description: 'A smooth push-type lip gloss with a buildable tint and a glossy finish.',
     benefits: [
       { icon: 'lips', label: 'Smooth application' },
@@ -46,6 +47,7 @@ const details: Record<string, Details> = {
   },
   'jmcy-velvet-matte-lip-color': {
     brand: 'JMCY',
+    type: 'Lips',
     description: 'A soft, velvety matte lip color with rich pigment and a comfortable, non-drying finish.',
     benefits: [
       { icon: 'lips', label: 'Velvet matte finish' },
@@ -63,6 +65,7 @@ const details: Record<string, Details> = {
   },
   'dazzle-me-hydro-fix': {
     brand: 'DAZZLE ME',
+    type: 'Setting spray',
     description: 'A hydrating setting spray that helps keep makeup in place with a fresh finish.',
     benefits: [
       { icon: 'clock', label: 'Long-lasting makeup' },
@@ -87,6 +90,7 @@ const details: Record<string, Details> = {
   },
   'jmcy-brow-mascara-03': {
     brand: 'JMCY',
+    type: 'Brows',
     description: 'A tinted brow mascara for a naturally defined, polished look in a few simple strokes.',
     benefits: [
       { icon: 'brow', label: 'Natural-looking definition' },
@@ -108,6 +112,7 @@ const details: Record<string, Details> = {
   },
   'teashell-brightening-cream': {
     brand: 'Teashell',
+    type: 'Moisturizer',
     description: 'An everyday essence cream with niacinamide, pro-vitamin B5 and ceramide NP.',
     benefits: [
       { icon: 'sparkle', label: 'Brightens' },
@@ -128,6 +133,7 @@ const details: Record<string, Details> = {
   },
   'cosrx-hydrogel-eye-patch': {
     brand: 'COSRX',
+    type: 'Eye care',
     description: 'Refreshing under-eye care with peptides, collagen, caffeine and niacinamide.',
     benefits: [
       { icon: 'eye', label: 'De-puffs' },
@@ -145,6 +151,7 @@ const details: Record<string, Details> = {
   },
   'barefaced-sunkissed-sunscreen': {
     brand: 'Barefaced',
+    type: 'Sunscreen',
     description: 'Daily sun protection with a luminous finish for your makeup base.',
     benefits: [
       { icon: 'sun', label: 'UV protection' },
@@ -163,6 +170,7 @@ const details: Record<string, Details> = {
   },
   'skin1004-centella-ampoule': {
     brand: 'SKIN1004',
+    type: 'Serum & ampoule',
     description: 'A lightweight ampoule to help soothe and hydrate skin and support the moisture barrier.',
     benefits: [
       { icon: 'shield', label: 'Barrier support' },
@@ -181,6 +189,7 @@ const details: Record<string, Details> = {
   },
   'organic-skin-collagen-peptide-duo': {
     brand: 'Organic Skin Japan',
+    type: 'Body oil',
     description: 'A topical beauty oil with tsubaki, elastin and vitamin E — a two-bottle set for your personal care routine.',
     benefits: [
       { icon: 'drop', label: 'Topical beauty oil' },
@@ -204,16 +213,18 @@ const details: Record<string, Details> = {
   },
   'fresh-sanrio-milk-marshmallow': {
     brand: 'Fresh',
-    description: 'A sweet, playful fragrance mist with soft milk and marshmallow notes for an everyday refresh.',
+    type: 'Body mist',
+    // Scent and directions from the brand's listing (Watsons PH, FRESH Sanrio Milk and Marshmallow 88 mL).
+    description: 'A sweet, cozy fragrance mist of frothy milk and creamy chocolate, sprinkled with coconut and fluffy marshmallows.',
     benefits: [
-      { icon: 'drop', label: 'Milk-inspired creamy scent' },
-      { icon: 'cloud', label: 'Sweet marshmallow' },
-      { icon: 'spray', label: 'Everyday fragrance mist' },
+      { icon: 'drop', label: 'Milky & creamy' },
+      { icon: 'cloud', label: 'Sweet & cozy' },
+      { icon: 'spray', label: 'Hand & body mist' },
     ],
     howToUse: [
-      { icon: 'spray', text: 'Spritz lightly as directed.' },
+      { icon: 'spray', text: 'Spray generously on hands and body.' },
       { icon: 'check', text: 'Avoid the eyes and irritated skin.' },
-      { icon: 'clock', text: 'Reapply as desired; mists are often lighter.' },
+      { icon: 'clock', text: 'Reapply as often as you like.' },
     ],
     whenToUse: null,
     size: '88 ml',
@@ -221,6 +232,7 @@ const details: Record<string, Details> = {
     gallery: ['/images/products/fresh-sanrio-milk-marshmallow-2.webp'],
     priceNote: 'One 88 ml bottle',
     ingredients: null,
+    scentNotes: ['Frothy milk', 'Creamy chocolate', 'Coconut', 'Fluffy marshmallow'],
     goodFor: null,
     pairsWith: null,
     imageAlt: 'Fresh Sanrio Cinnamoroll Milk & Marshmallow Fragrance Mist 88 ml bottle with cloud and Cinnamoroll artwork',

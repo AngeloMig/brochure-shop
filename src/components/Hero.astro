@@ -106,6 +106,16 @@ const { hero } = site;
     letter-spacing: 0.22em;
     text-transform: uppercase;
   }
+  /* Gold lead-in rule, matching the gold in the logo */
+  .hero__eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    margin-right: 12px;
+    vertical-align: middle;
+    background: var(--color-gold);
+  }
   .hero__copy h1 {
     max-width: 14ch;
     font-size: clamp(2rem, 8.8vw, 3.5rem);

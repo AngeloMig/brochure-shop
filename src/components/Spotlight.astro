@@ -97,6 +97,20 @@ const product = getProduct(spotlight.productId);
   .spotlight__overlay h2 {
     max-width: 12ch;
   }
+  .spotlight__overlay h2::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 2px;
+    margin-bottom: 18px;
+    border-radius: 2px;
+    background: var(--color-gold);
+  }
+  /* Thin gold frame inside the photo, like a framed print */
+  .spotlight__feature :global(.spotlight__photo img) {
+    outline: 1px solid rgb(168 131 71 / 0.55);
+    outline-offset: -16px;
+  }
 
   .spotlight__product {
     display: grid;

@@ -1,0 +1,693 @@
+---
+/**
+ * The Collections mega menu, "Bento Box" style (idea #10 from /mega-menu-ideas).
+ * Everything is built from src/data/collections.ts and the catalog, so new
+ * products and collections appear here on their own:
+ * - collections with finds become photo tiles (the first one is the big tile),
+ * - empty collections become "Coming soon" tiles,
+ * - the first product with an offer becomes the deal tile,
+ * - the skin quiz always has its own tile.
+ *
+ * variant="desktop" → the dropdown panel under the header (opened by Header's
+ *   Collections button: hover, click or keyboard).
+ * variant="mobile"  → a compact grid inside the mobile menu's accordion.
+ */
+import { collections, productsIn, typesIn } from '../data/collections';
+import { products } from '../lib/catalog';
+import { navHref, withBase } from '../lib/paths';
+
+interface Props {
+  variant: 'desktop' | 'mobile';
+}
+const { variant } = Astro.props;
+const path = Astro.url.pathname;
+
+const php = (n?: number | null) => (typeof n === 'number' ? `₱${n.toLocaleString('en-PH')}` : '');
+const href = (slug: string) => withBase(`/collections/${slug}/`);
+const plural = (n: number) => `${n} ${n === 1 ? 'find' : 'finds'}`;
+const flower = withBase('/images/belora/illustrations/sampaguita-pencil-gold.webp');
+
+const all = collections.map((c) => ({ ...c, items: productsIn(c), types: typesIn(c), url: href(c.slug) }));
+const live = all.filter((c) => c.items.length > 0);
+const soon = all.filter((c) => c.items.length === 0);
+const isCurrent = (url: string) => path === url || path === url.replace(/\/$/, '');
+
+// Deal tile: the first find with an offer, opened in its collection's quick view.
+const deal = products.find((p) => p.badge);
+const dealHome = deal && all.find((c) => c.categories.includes(deal.category) && c.items.length);
+const dealUrl = deal ? `${dealHome ? dealHome.url : withBase('/')}#find-${deal.id}` : '';
+const dealSize = deal?.offer?.match(/\((.+)\)/)?.[1]; // "2 x 60 ml" from "Buy 1 Get 1 (2 x 60 ml)"
+---
+
+{
+  variant === 'desktop' ? (
+    <div class="mega" id="mega-collections" hidden data-mega>
+      <div class="mega__grid">
+        {live.map((c, i) => (
+          <a
+            class:list={['tile', i === 0 && 'tile--big']}
+            href={c.url}
+            aria-current={isCurrent(c.url) ? 'page' : undefined}
+            style={`--i:${i}`}
+          >
+            <span class="tile__art" aria-hidden="true">
+              {c.items.slice(0, i === 0 ? 3 : 2).map((p) => (
+                <img src={withBase(p.image)} alt="" loading="lazy" decoding="async" />
+              ))}
+            </span>
+            <span class="tile__text">
+              <span class="tile__name">{c.name}</span>
+              <span class="tile__meta">{plural(c.items.length)}</span>
+              {i === 0 && c.types.length > 0 && (
+                <span class="tile__types">
+                  {c.types.map((t) => (
+                    <span>{t}</span>
+                  ))}
+                </span>
+              )}
+            </span>
+            <span class="tile__go" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="12" height="12"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+            </span>
+          </a>
+        ))}
+
+        <a class="tile tile--quiz" href={withBase('/skin-quiz/')} style={`--i:${live.length}`}>
+          <span class="tile__eyebrow">Skin quiz</span>
+          <span class="tile__text">
+            <span class="tile__name">Find your ritual</span>
+            <span class="tile__meta">4 questions, then your AM &amp; PM routine</span>
+          </span>
+          <span class="quiz-dots" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span class="tile__go" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="12" height="12"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>
+          </span>
+        </a>
+
+        {deal && (
+          <a class="tile tile--deal" href={dealUrl} style={`--i:${live.length + 1}`}>
+            <span class="tile__text">
+              <span class="deal__badge">{deal.badge}</span>
+              <span class="tile__name">{deal.brand}</span>
+              <span class="tile__meta">
+                {php(deal.pricePhp)}
+                {dealSize && ` · ${dealSize}`}
+              </span>
+            </span>
+            <img class="deal__img" src={withBase(deal.image)} alt="" loading="lazy" decoding="async" />
+            <span class="visually-hidden">: see the deal</span>
+          </a>
+        )}
+
+        {soon.map((c, i) => (
+          <a
+            class="tile tile--soon"
+            href={c.url}
+            aria-current={isCurrent(c.url) ? 'page' : undefined}
+            style={`--i:${live.length + 2 + i}`}
+          >
+            <img class="soon__flower" src={flower} alt="" loading="lazy" decoding="async" />
+            <span class="tile__text">
+              <span class="soon__tag">Coming soon</span>
+              <span class="tile__name">{c.name}</span>
+              <span class="tile__meta">{c.intro}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="mega__foot">
+        <p>
+          {plural(products.length)} across {live.length} collections · Prices in PHP
+        </p>
+        <span class="mega__links">
+          <a href={withBase('/collections/')}>All collections</a>
+          <a href={navHref('#all-finds', path)} data-mega-close>Shop every find</a>
+        </span>
+      </div>
+    </div>
+  ) : (
+    <div class="mini" id="mobile-collections" hidden data-mini>
+      <ul class="mini__grid" role="list">
+        {[...live, ...soon].map((c) => (
+          <li class:list={[!c.items.length && 'is-soon']}>
+            <a href={c.url} data-menu-link aria-current={isCurrent(c.url) ? 'page' : undefined}>
+              <span class="mini__art" aria-hidden="true">
+                {c.items.length ? (
+                  c.items.slice(0, 2).map((p) => <img src={withBase(p.image)} alt="" loading="lazy" decoding="async" />)
+                ) : (
+                  <img src={flower} alt="" loading="lazy" decoding="async" />
+                )}
+              </span>
+              <span class="mini__name">{c.name}</span>
+              <span class="mini__meta">{c.items.length ? plural(c.items.length) : 'Coming soon'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="mini__all" href={withBase('/collections/')} data-menu-link>
+        All collections
+        <svg viewBox="0 0 8 10" width="8" height="10" aria-hidden="true"><path d="M0 0v10l8-5z" fill="currentColor" /></svg>
+      </a>
+    </div>
+  )
+}
+
+<style>
+  /* ---------------- desktop panel ---------------- */
+  /* Centred under the header, inside the same side padding the header uses.
+     Once scrolled it takes the floating bar's exact width (940px, set in
+     Header.astro), so the two line up edge to edge. */
+  .mega {
+    --top: calc(var(--header-h) + 2px);
+    --pad: var(--gutter);
+    pointer-events: auto;
+    position: absolute;
+    top: var(--top);
+    left: var(--pad);
+    right: var(--pad);
+    max-width: 1040px;
+    margin-inline: auto;
+    max-height: calc(100vh - var(--top) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+    border-radius: 30px;
+    background: rgb(255 255 255 / 0.97);
+    border: 1px solid rgb(41 43 39 / 0.08);
+    box-shadow:
+      0 1px 2px rgb(41 43 39 / 0.04),
+      0 30px 60px -24px rgb(41 43 39 / 0.32);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    transform-origin: 50% 0;
+    transition:
+      max-width 520ms var(--ease-out),
+      top 520ms var(--ease-out);
+  }
+  @media (min-width: 1200px) {
+    .mega {
+      --pad: calc(var(--gutter) + 20px);
+    }
+  }
+  :global(.site-header[data-scrolled]) .mega {
+    --top: calc(20px + 56px + 10px);
+    max-width: 940px;
+    border-radius: 28px;
+  }
+  .mega[hidden] {
+    display: none;
+  }
+  @media (max-width: 959px) {
+    .mega {
+      display: none !important;
+    }
+  }
+
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 136px;
+    grid-auto-flow: dense;
+    gap: 10px;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    padding: 16px 18px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--color-panel);
+    color: var(--color-ink);
+    text-decoration: none;
+    isolation: isolate;
+    transition:
+      background-color var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out);
+  }
+  .tile:hover {
+    background: var(--color-panel-strong);
+  }
+  .tile:active {
+    transform: scale(0.985);
+  }
+  .tile[aria-current='page'] {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+  .tile--big {
+    grid-column: span 2;
+    grid-row: span 2;
+    padding: 22px 24px;
+  }
+
+  /* Product cutouts: they fan out a little on hover */
+  .tile__art {
+    position: absolute;
+    inset: 12px 12px 58px;
+    z-index: -1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .tile--big .tile__art {
+    inset: 18px 18px 96px;
+  }
+  .tile__art img {
+    height: 100%;
+    max-width: 42%;
+    object-fit: contain;
+    margin-inline: -3%;
+    transition: transform 520ms var(--ease-out);
+  }
+  .tile:hover .tile__art img:first-child {
+    transform: translate(-8px, -2px) rotate(-5deg);
+  }
+  .tile:hover .tile__art img:nth-child(2) {
+    transform: translateY(-8px) scale(1.04);
+  }
+  .tile:hover .tile__art img:nth-child(2):last-child {
+    transform: translate(8px, -2px) rotate(5deg);
+  }
+  .tile:hover .tile__art img:nth-child(3) {
+    transform: translate(8px, -2px) rotate(5deg);
+  }
+
+  .tile__name {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: var(--display-tracking);
+    text-transform: uppercase;
+  }
+  .tile--big .tile__name {
+    font-size: 2rem;
+  }
+  .tile__meta {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .tile__types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tile__types span {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+
+  /* Corner arrow: a soft circle that fills in on hover */
+  .tile__go {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-ink);
+    transition:
+      background-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out);
+  }
+  .tile:hover .tile__go {
+    background: var(--color-gold);
+    color: #fff;
+    transform: rotate(45deg);
+  }
+
+  /* Quiz tile */
+  .tile--quiz {
+    justify-content: space-between;
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .tile--quiz:hover {
+    background: var(--color-ink-hover);
+  }
+  .tile--quiz .tile__meta {
+    color: rgb(255 255 255 / 0.78);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  .tile--quiz .tile__go {
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+  }
+  .tile--quiz:hover .tile__go {
+    background: var(--color-gold);
+    color: #fff;
+  }
+  .tile__eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .quiz-dots {
+    position: absolute;
+    top: 22px;
+    right: 52px;
+    display: flex;
+    gap: 4px;
+  }
+  .quiz-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.25);
+    transition: background-color 200ms ease;
+  }
+  .tile--quiz:hover .quiz-dots i {
+    background: #d9bf8c;
+  }
+  .tile--quiz:hover .quiz-dots i:nth-child(2) {
+    transition-delay: 90ms;
+  }
+  .tile--quiz:hover .quiz-dots i:nth-child(3) {
+    transition-delay: 180ms;
+  }
+  .tile--quiz:hover .quiz-dots i:nth-child(4) {
+    transition-delay: 270ms;
+  }
+
+  /* Deal tile */
+  .tile--deal {
+    grid-column: span 2;
+    justify-content: center;
+    background: var(--color-accent-tint);
+  }
+  .tile--deal:hover {
+    background: #f3dde1;
+  }
+  .tile--deal .tile__text {
+    max-width: 60%;
+  }
+  .tile--deal .tile__name {
+    color: var(--color-accent-ink);
+    font-size: 1.375rem;
+  }
+  .tile--deal .tile__meta {
+    color: var(--color-accent-ink);
+  }
+  .deal__badge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .deal__img {
+    position: absolute;
+    right: 18px;
+    top: 10px;
+    bottom: 10px;
+    z-index: -1;
+    height: calc(100% - 20px);
+    width: 36%;
+    object-fit: contain;
+    transition: transform 520ms var(--ease-out);
+  }
+  .tile--deal:hover .deal__img {
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  /* Coming-soon tile */
+  .tile--soon {
+    grid-column: span 2;
+    justify-content: center;
+    background: #f4f1ec;
+  }
+  .tile--soon:hover {
+    background: #eeeae2;
+  }
+  .tile--soon .tile__text {
+    max-width: 62%;
+  }
+  .tile--soon .tile__meta {
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+  .soon__tag {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 3px 9px;
+    border: 1px dashed var(--color-sage);
+    border-radius: var(--radius-pill);
+    color: var(--color-sage-ink);
+    font-size: var(--text-xs);
+    font-weight: 500;
+  }
+  .soon__flower {
+    position: absolute;
+    right: -6px;
+    top: -14px;
+    z-index: -1;
+    width: 150px;
+    opacity: 0.9;
+    transition: transform 800ms var(--ease-out);
+  }
+  .tile--soon:hover .soon__flower {
+    transform: rotate(-8deg) translateY(4px);
+  }
+
+  .mega__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 20px;
+    padding: 12px 10px 2px 8px;
+    font-size: var(--text-sm);
+  }
+  .mega__foot p {
+    color: var(--color-muted);
+  }
+  .mega__links {
+    display: flex;
+    gap: 6px;
+  }
+  .mega__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) ease;
+  }
+  .mega__links a:hover {
+    background: var(--color-panel);
+  }
+  .mega__links a:last-child {
+    background: var(--color-ink);
+    color: #fff;
+  }
+  .mega__links a:last-child:hover {
+    background: var(--color-ink-hover);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mega:not([hidden]) {
+      animation: mega-in 380ms var(--ease-out);
+    }
+    .mega:not([hidden]) .tile {
+      animation: tile-in 480ms var(--ease-out) both;
+      animation-delay: calc(40ms + var(--i) * 35ms);
+    }
+  }
+  @keyframes mega-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+    }
+  }
+  @keyframes tile-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  /* ---------------- mobile accordion ---------------- */
+  .mini {
+    padding: 2px 0 14px;
+  }
+  .mini[hidden] {
+    display: none;
+  }
+  .mini__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .mini__grid li.is-soon:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .mini__grid a {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 12px;
+    border-radius: 16px;
+    background: var(--color-panel);
+    text-decoration: none;
+  }
+  .mini__grid a[aria-current='page'] {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+  .is-soon a {
+    background: #f4f1ec;
+  }
+  .mini__art {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 64px;
+    margin-bottom: 8px;
+  }
+  .mini__art img {
+    height: 100%;
+    max-width: 48%;
+    object-fit: contain;
+  }
+  .mini__name {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: var(--display-tracking);
+  }
+  .mini__meta {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  .mini__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 4px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mini:not([hidden]) li {
+      animation: tile-in 420ms var(--ease-out) both;
+    }
+    .mini:not([hidden]) li:nth-child(2) {
+      animation-delay: 40ms;
+    }
+    .mini:not([hidden]) li:nth-child(3) {
+      animation-delay: 80ms;
+    }
+    .mini:not([hidden]) li:nth-child(n + 4) {
+      animation-delay: 120ms;
+    }
+  }
+</style>
+
+<script>
+  // Desktop: the Collections button in the header opens the panel on hover
+  // (with a short delay so passing the mouse over it doesn't flash it), on
+  // click, and with the keyboard. Escape, clicking outside or tabbing away closes it.
+  const panel = document.querySelector<HTMLElement>('[data-mega]');
+  const trigger = document.querySelector<HTMLButtonElement>('[aria-controls="mega-collections"]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (panel && trigger && header) {
+    const item = trigger.closest('li')!;
+    let openTimer = 0;
+    let closeTimer = 0;
+    let openedAt = 0;
+    const isOpen = () => !panel.hidden;
+
+    const setOpen = (open: boolean, returnFocus = false) => {
+      window.clearTimeout(openTimer);
+      window.clearTimeout(closeTimer);
+      if (open === isOpen()) return;
+      panel.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      header.toggleAttribute('data-mega-open', open);
+      if (open) {
+        openedAt = Date.now();
+        (window as any).beaTrack?.('Collections menu');
+      } else if (returnFocus) trigger.focus();
+    };
+
+    const mouse = (e: PointerEvent) => e.pointerType === 'mouse';
+    const scheduleOpen = (e: PointerEvent) => {
+      if (!mouse(e)) return;
+      window.clearTimeout(closeTimer);
+      if (!isOpen()) openTimer = window.setTimeout(() => setOpen(true), 110);
+    };
+    const scheduleClose = (e: PointerEvent) => {
+      if (!mouse(e)) return;
+      window.clearTimeout(openTimer);
+      closeTimer = window.setTimeout(() => setOpen(false), 240);
+    };
+    [item, panel].forEach((el) => {
+      el.addEventListener('pointerenter', scheduleOpen);
+      el.addEventListener('pointerleave', scheduleClose);
+    });
+
+    trigger.addEventListener('click', () => {
+      // A click right after hover-opening shouldn't snap it shut again.
+      if (isOpen() && Date.now() - openedAt < 400) return;
+      setOpen(!isOpen());
+    });
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setOpen(true);
+        panel.querySelector<HTMLElement>('a')?.focus();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) setOpen(false, true);
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target as Node;
+      if (isOpen() && !panel.contains(t) && !item.contains(t)) setOpen(false);
+    });
+    [item, panel].forEach((el) =>
+      el.addEventListener('focusout', (e) => {
+        const next = e.relatedTarget as Node | null;
+        if (next && !panel.contains(next) && !item.contains(next)) setOpen(false);
+      }),
+    );
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    matchMedia('(max-width: 959px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+
+  // Mobile: the Collections row in the menu expands into a small tile grid.
+  const miniToggle = document.querySelector<HTMLButtonElement>('[aria-controls="mobile-collections"]');
+  const mini = document.querySelector<HTMLElement>('[data-mini]');
+  if (miniToggle && mini) {
+    miniToggle.addEventListener('click', () => {
+      const open = miniToggle.getAttribute('aria-expanded') !== 'true';
+      miniToggle.setAttribute('aria-expanded', String(open));
+      mini.hidden = !open;
+    });
+  }
+</script>
