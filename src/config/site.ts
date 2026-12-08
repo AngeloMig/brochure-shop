@@ -28,7 +28,7 @@ export const site = {
   },
 
   /** Shows a slim "demo content" notice at the top of the page. Set to false once your real content is in. */
-  demoMode: true,
+  demoMode: false,
 
   /**
    * Prices are stored in US dollars. Visitors can switch to Philippine pesos;
@@ -49,15 +49,15 @@ export const site = {
   },
 
   /** Image used when the site is shared on social media (1200×630 works best). */
-  shareImage: '/images/hero.jpg',
+  shareImage: '/images/beauty-ritual-hero.webp',
 
   hero: {
-    /** Save your photo here (about 2400px wide). Until it exists, `fallbackImage` is shown. */
-    image: '/images/hero.jpg',
+    /** Supplied Beauty Ritual banner, encoded as WebP with no packaging edits. */
+    image: '/images/beauty-ritual-hero.webp',
     fallbackImage: '/images/hero-placeholder.svg',
-    imageAlt: 'Athena and Grace and Glow body wash bottles on stone plinths with baby’s breath',
-    /** CSS object-position, used when the image is cropped to fit. */
-    imagePosition: '50% 58%',
+    imageAlt: 'Beauty Ritual banner with Teashell cream, a golden Centella ampoule, JMCY lip color and Grace and Glow Vanilla Velvet mist on stone plinths with white orchids',
+    /** The banner is contained so the complete supplied composition stays visible. */
+    imagePosition: '50% 50%',
     headline: 'My favorite finds, all in one place.',
     intro:
       'The products from my TikToks, gathered in one easy catalog. Tap any find for a closer look, then shop it on TikTok.',
@@ -72,13 +72,13 @@ export const site = {
 
   /** Editorial feature: one product next to a large lifestyle photo. */
   spotlight: {
-    productId: 'knit-throw',
+    productId: 'teashell-brightening-skin-essence-cream',
     eyebrow: 'Find of the month',
-    heading: 'Softer evenings start here',
-    text: 'A chunky, oversized knit that makes a sofa corner or the end of a bed feel finished. It works with almost any neutral room, which is exactly why it gets a spot here.',
-    image: 'https://images.unsplash.com/photo-1786107727673-dfb789a4e5c8',
-    imageAlt: 'Bed made with white pillows and a sage striped blanket',
-    imagePosition: '50% 80%',
+    heading: 'An everyday beauty ritual',
+    text: 'Teashell Brightening Skin Essence Cream brings niacinamide, pro-vitamin B5 and ceramide NP into your daily routine. One of our featured TikTok finds.',
+    image: '/images/products/teashell-brightening-skin-essence-cream.webp',
+    imageAlt: 'Original Teashell Brightening Skin Essence Cream jar from the Beauty Ritual brochure',
+    imagePosition: '50% 50%',
   },
 
   allFinds: {
@@ -88,7 +88,7 @@ export const site = {
 
   videos: {
     heading: 'Watch on TikTok',
-    text: 'See the finds in action. Tap a video to play it here, or open it on TikTok.',
+    text: 'Product videos will appear here once their TikTok links are confirmed. Follow along on TikTok for more.',
   },
 
   about: {
@@ -97,17 +97,17 @@ export const site = {
     statement: 'Small finds for everyday routines — shared on TikTok, gathered here.',
     /** Your intro, in your own voice — edit freely. */
     paragraphs: [
-      'I’m bea. I share everyday finds on TikTok — body care, home pieces and the small things that make a routine feel a little nicer. This page keeps every product from my videos in one place, so you don’t have to scroll back to find a link.',
+      'I’m bea. I share beauty finds on TikTok — makeup, skincare, bath and body, and fragrance. This page keeps my product picks in one place, so you don’t have to scroll back to find a link.',
     ],
     /** Your photo — it opens out to fill the screen as visitors scroll. */
     image: 'https://images.unsplash.com/photo-1667312939978-64cf31718a6e',
     imageAlt: 'A sculptural table lamp, stacked books and a small vase on a wooden sideboard',
     /** Four smaller photos that sit either side of yours (left to right). */
     tiles: [
-      '/images/products/athena-body-wash.webp',
-      'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7',
-      'https://images.unsplash.com/photo-1640794334953-47993ef59351',
-      '/images/products/grace-glow-english-pear.webp',
+      '/images/products/jmcy-push-type-lipstick.webp',
+      '/images/products/teashell-brightening-skin-essence-cream.webp',
+      '/images/products/cosrx-peptide-collagen-hydrogel-eye-patch.webp',
+      '/images/products/grace-glow-midnight-siren-body-mist.webp',
     ],
   },
 

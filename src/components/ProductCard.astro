@@ -22,7 +22,7 @@ interface Props {
 const { product, variant = 'grid', headingLevel: Heading = 'h3' } = Astro.props;
 const related = videosForProduct(product);
 const clip = related[0];
-const clipThumb = clip ? imageAttrs(clip.thumbnail, { ratio: 9 / 16, widths: [120] }) : null;
+const clipThumb = clip?.thumbnail ? imageAttrs(clip.thumbnail, { ratio: 9 / 16, widths: [120] }) : null;
 const reviewUrl = related.find((v) => isUsableUrl(v.tiktokUrl))?.tiktokUrl;
 /** Second photo, crossfaded in on hover (desktop) — the first `gallery` image. */
 const altImage = product.gallery?.[0];
@@ -47,7 +47,7 @@ const sizes =
       sizes={sizes}
       class="card__img"
       fallbackSrc={product.imageFallback}
-      fallbackLabel={product.name}
+      fallbackLabel={`Image pending — ${product.name}`}
     />
     {
       altImage && (
@@ -146,6 +146,7 @@ const sizes =
     background: var(--color-panel);
   }
   .card__media :global(.card__img img) {
+    object-fit: contain;
     mix-blend-mode: multiply; /* white product backgrounds melt into the panel */
     transition: transform 700ms var(--ease-out);
   }

@@ -27,7 +27,7 @@ for await (const file of walk(ROOT)) {
   const src = await stat(file);
   const { width = 0, height = 0 } = await sharp(file).metadata();
   manifest[rel] = [width, height];
-  for (const w of WIDTHS.filter((w) => w < width + 200)) {
+  for (const w of WIDTHS.filter((w) => w <= width)) {
     const out = path.join(OUT, `${rel}-${w}.webp`);
     const done = await stat(out).catch(() => null);
     if (done && done.mtimeMs >= src.mtimeMs) continue;

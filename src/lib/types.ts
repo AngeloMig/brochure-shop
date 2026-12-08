@@ -2,10 +2,17 @@ export interface Product {
   /** Unique, URL-safe id. Used for quick-view share links (#find-<id>). */
   id: string;
   name: string;
+  brand: string;
   /** Must match one of the names in `categories` (src/data/products.ts). */
   category: string;
   /** One short sentence: why you recommend it. */
   description: string;
+  /** null means the supplied assets do not confirm this field yet. */
+  benefits: string[] | null;
+  howToUse: string | null;
+  whenToUse: string | null;
+  size: string | null;
+  variant: string | null;
   /** Exact price in Philippine pesos, e.g. 899 — shown as-is (preferred). */
   pricePhp?: number;
   /** Price in US dollars, e.g. 14.99 — used if there's no pricePhp. Omit both = "Check price on TikTok". */

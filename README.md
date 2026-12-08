@@ -6,20 +6,18 @@ Built with [Astro](https://astro.build) (static output, Node 20+). Clicking a pr
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/brochure-shop/
+npm run dev      # http://localhost:4321/
 npm run build    # static site in dist/
 npm run preview  # serve the built site locally
 ```
 
-## Publish on GitHub Pages
+## Publish on Netlify
 
-The site is set up for **https://angelomig.github.io/brochure-shop/**.
+The production site is **https://bea-tiktok-broucher.netlify.app/**.
 
-1. Push this project to `github.com/AngeloMig/brochure-shop` on the `main` branch.
-2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions** (one time).
-3. Every push to `main` now builds and publishes automatically (`.github/workflows/deploy.yml`). The Actions tab shows progress; the live link appears on the run when it finishes.
+`netlify.toml` sets the build command to `npm run build`, the publish directory to `dist`, and Node to 20. The existing Netlify site deploys from this repository's `main` branch. GitHub Actions validates builds and does not publish to GitHub Pages. For optional manual uploads, deploy the complete `dist` folder, including `_redirects`.
 
-Moving to your own domain later: set `site` to the domain and `base` to `'/'` in `astro.config.mjs`. Local image/link paths go through `withBase()` (`src/lib/paths.ts`), so nothing else needs changing.
+The site uses the domain root (`base: '/'`). Canonical and social-sharing URLs derive from `site` in `astro.config.mjs`. Product share links use `/#find-<product id>`. Old `/brochure-shop/*` paths redirect through `public/_redirects`.
 
 ## Where to edit
 
@@ -32,8 +30,8 @@ Moving to your own domain later: set `site` to the domain and `base` to `'/'` in
 | Category chips and their order | `categories` in `src/data/products.ts` |
 | Videos (caption, thumbnail, TikTok URL, related products) | `src/data/videos.ts` |
 | Colours, type, radii, spacing | `src/styles/tokens.css` |
-| Hero photo | `public/images/hero.jpg` (lowercase; ~2400px wide) |
-| Product photos | `public/images/products/` (square, light grey background) |
+| Hero photo | `public/images/beauty-ritual-hero.webp` (supplied composition, unchanged) |
+| Product photos | `public/images/products/` (square white canvases, original packaging) |
 
 ### Links
 
@@ -42,8 +40,12 @@ Moving to your own domain later: set `site` to the domain and `base` to `'/'` in
 - Full video URLs (`https://www.tiktok.com/@handle/video/123…`) play TikTok's official embed after a tap; nothing loads from TikTok before that. Short `vm.tiktok.com` links open TikTok instead.
 - A single find can be shared as `https://your-site/#find-<product id>`.
 
-### Before launch
+### Beauty Ritual catalog
 
-1. Set `demoMode: false` in `src/config/site.ts` and remove the demo products/videos.
-2. Paste real TikTok Shop links into `affiliateUrl` (Athena still has a test link to tiktok.com/shop).
-3. Delete the preview pages in `src/pages/` you no longer need (`*-options.astro`).
+The live catalog contains the 10 requested beauty products. All PHP prices and affiliate links are pending. Three product photos and several specifications also need confirmation; see [the complete handoff](docs/catalog-update.md).
+
+Edit all product fields in `src/data/products.ts`; use `null` for pending details and an empty string for pending photos or links. The existing card and quick-view unavailable states handle these values. The brochure's estimated prices and sample QR codes are not retail prices or affiliate links.
+
+Seven product photos were extracted directly from brochure pages. `scripts/import-beauty-assets.py BROCHURE.pdf HERO.png` reproduces the import using Pillow and pypdf. It removes decorative backgrounds where needed, retains source packaging pixels, pads without stretching, and encodes WebP. The original PDF and PNG remain untouched.
+
+The old menu, quick-view and design-ideas experiment routes redirect to the homepage because they depend on the retired demo catalog; their source files are retained. No navigation, typography, branding or animation system was redesigned.

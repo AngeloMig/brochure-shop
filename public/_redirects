@@ -1,0 +1,9 @@
+# Keep old base-path links working on the current Netlify domain.
+/brochure-shop/* /:splat 301
+# Retired design experiments used the unrelated demo catalog.
+/menu-options / 301!
+/menu-options/ / 301!
+/quickview-options / 301!
+/quickview-options/ / 301!
+/design-ideas / 301!
+/design-ideas/ / 301!

@@ -38,10 +38,14 @@ export function scaleSizes(sizes: string, factor: number): string {
 function localSet(src: string) {
   if (!src.startsWith('/images/') || src.endsWith('.svg')) return null;
   const key = localKey(src);
-  const sizes = LOCAL_WIDTHS.filter((w) => existsSync(path.join('public/images/sized', `${key}-${w}.webp`)));
+  localAspect(src); // Load the original dimensions before selecting resize descriptors.
+  const originalWidth = manifest?.[key]?.[0];
+  const sizes = LOCAL_WIDTHS.filter((w) => (!originalWidth || w <= originalWidth) && existsSync(path.join('public/images/sized', `${key}-${w}.webp`)));
   if (!sizes.length) return null;
   const url = (w: number) => withBase(`/images/sized/${key}-${w}.webp`);
-  return { src: url(sizes[Math.min(1, sizes.length - 1)]), srcset: sizes.map((w) => `${url(w)} ${w}w`).join(', ') };
+  const candidates = sizes.map((w) => `${url(w)} ${w}w`);
+  if (originalWidth && originalWidth > sizes[sizes.length - 1]) candidates.push(`${withBase(src)} ${originalWidth}w`);
+  return { src: url(sizes[Math.min(1, sizes.length - 1)]), srcset: candidates.join(', ') };
 }
 
 const RESIZABLE = /^https:\/\/(images\.unsplash\.com|[\w-]+\.imgix\.net)\//;

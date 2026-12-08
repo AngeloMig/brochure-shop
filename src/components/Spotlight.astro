@@ -49,7 +49,7 @@ const product = getProduct(spotlight.productId);
               sizes="(min-width: 900px) 38vw, 100vw"
               fallbackSrc={product.imageFallback}
               class="spotlight__img"
-              fallbackLabel={product.name}
+              fallbackLabel={`Image pending — ${product.name}`}
             />
             {product.badge && <span class="spotlight__badge">{product.badge}</span>}
           </button>
@@ -112,8 +112,12 @@ const product = getProduct(spotlight.productId);
     background: var(--color-panel);
   }
   .spotlight__panel :global(img) {
+    object-fit: contain;
     mix-blend-mode: multiply;
     transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .spotlight__feature :global(img) {
+    object-fit: contain;
   }
   .spotlight__panel:hover :global(img) {
     transform: scale(1.03);

@@ -14,11 +14,11 @@ const { hero } = site;
       alt={hero.imageAlt}
       ratio={16 / 9}
       position={hero.imagePosition}
-      sizes="(max-width: 639px) 260vw, (max-width: 1023px) 160vw, 100vw"
+      sizes="100vw"
       eager
       class="hero__media"
       fallbackSrc={hero.fallbackImage}
-      fallbackLabel="Add your hero photo at public/images/hero.jpg"
+      fallbackLabel="Hero image pending"
     />
   </div>
 
@@ -59,6 +59,18 @@ const { hero } = site;
     aspect-ratio: 1 / 1 !important; /* less zoom into the wide photo = sharper */
     max-height: 72svh;
     width: 100%;
+    background: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .hero__frame :global(.hero__media img) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    object-fit: contain;
+    /* Full-image element stays inside the unchanged frame, even while settling. */
+    width: calc(100% / 1.04);
+    height: calc(100% / 1.04);
   }
   @media (min-width: 640px) {
     .hero__frame :global(.hero__media) {

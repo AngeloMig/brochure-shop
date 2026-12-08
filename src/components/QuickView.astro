@@ -17,6 +17,12 @@ const data = Object.fromEntries(
       name: p.name,
       category: p.category,
       description: p.description,
+      brand: p.brand,
+      benefits: p.benefits,
+      howToUse: p.howToUse,
+      whenToUse: p.whenToUse,
+      size: p.size,
+      variant: p.variant,
       price: typeof p.price === 'number' ? p.price : null,
       pricePhp: typeof p.pricePhp === 'number' ? p.pricePhp : null,
       badge: p.badge ?? '',
@@ -64,7 +70,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     <div class="qv__hero" data-qv-panel>
       <img class="qv__blur" alt="" aria-hidden="true" data-qv-blur />
       <img class="qv__photo" alt="" data-qv-img data-fallback sizes="(min-width: 900px) 1600px, 300vw" />
-      <span class="media-fallback" aria-hidden="true">Image coming soon</span>
+      <span class="media-fallback" aria-hidden="true">Product image pending</span>
       <span class="qv__badge" data-qv-badge hidden></span>
       <button class="qv__nav qv__nav--prev" type="button" data-qv-prev aria-label="Previous photo">
         <svg viewBox="0 0 8 10" width="7" height="9" aria-hidden="true"><path d="M8 0v10L0 5z" fill="currentColor"></path></svg>
@@ -86,6 +92,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
         <CurrencySwitch class="qv__currency" />
       </div>
       <p class="qv__desc" data-qv-desc></p>
+      <dl class="qv__details" data-qv-details></dl>
 
       <div class="qv__videos" data-qv-videos hidden>
         <p class="qv__label">From my TikTok</p>
@@ -107,6 +114,26 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
 </dialog>
 
 <style is:global>
+  .qv__details {
+    display: grid;
+    gap: 14px;
+    margin-top: 18px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .qv__details > div {
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+  }
+  .qv__details dt {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .qv__details dd {
+    margin: 0;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
   /*
    * Immersive quick view (option 3). Phones: full screen — the photo fills the
    * top and the details card slides up over it, with the TikTok button pinned
@@ -271,8 +298,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 50% 42%;
+    object-fit: contain;
+    object-position: 50% 50%;
   }
   .qv__photo.is-swapping {
     opacity: 0.35;
@@ -570,8 +597,10 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       scale: 1.6;
     }
     .qv__photo {
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+      left: 0;
+      width: calc(100% - 452px);
+      aspect-ratio: auto;
+      translate: 0;
     }
     .qv__badge {
       top: 84px;
@@ -685,6 +714,12 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     name: string;
     category: string;
     description: string;
+    brand: string;
+    benefits: string[] | null;
+    howToUse: string | null;
+    whenToUse: string | null;
+    size: string | null;
+    variant: string | null;
     price: number | null;
     pricePhp: number | null;
     badge: string;
@@ -795,7 +830,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   function showImage(i: number) {
     if (!current) return;
     const imgs = current.images;
-    index = (i + imgs.length) % imgs.length;
+    index = imgs.length ? (i + imgs.length) % imgs.length : 0;
     const item = imgs[index];
     panel.classList.toggle('is-missing', !item);
     const apply = () => {
@@ -870,16 +905,35 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     $('[data-qv-name]').textContent = entry.name;
     $('[data-qv-cat]').textContent = entry.category;
     $('[data-qv-desc]').textContent = entry.description;
+    const details = $('[data-qv-details]');
+    details.replaceChildren();
+    const rows = [
+      ['Brand', entry.brand],
+      ['Key benefits', entry.benefits?.join(' · ')],
+      ['How to use', entry.howToUse],
+      ['When to use', entry.whenToUse],
+      ['Size', entry.size],
+      ['Variant / shade', entry.variant],
+    ];
+    for (const [label, value] of rows) {
+      const row = document.createElement('div');
+      const term = document.createElement('dt');
+      const definition = document.createElement('dd');
+      term.textContent = label ?? '';
+      definition.textContent = value || 'Pending confirmation';
+      row.append(term, definition);
+      details.append(row);
+    }
     const price = $('[data-qv-price]');
     price.replaceChildren();
     if (typeof entry.price === 'number' || typeof entry.pricePhp === 'number') {
       const amount = Object.assign(document.createElement('span'), {});
       if (typeof entry.price === 'number') amount.dataset.priceUsd = String(entry.price);
       if (typeof entry.pricePhp === 'number') amount.dataset.pricePhp = String(entry.pricePhp);
-      price.append(amount, Object.assign(document.createElement('small'), { textContent: 'Sample price · final price on TikTok' }));
+      price.append(amount, Object.assign(document.createElement('small'), { textContent: 'Final price on TikTok' }));
       (window as any).beaFormatPrices?.(price);
     } else {
-      price.textContent = 'Check price on TikTok';
+      price.textContent = 'Price pending (PHP)';
     }
     $('.qv__currency').hidden = typeof entry.price !== 'number' && typeof entry.pricePhp !== 'number';
     currentId = id;
